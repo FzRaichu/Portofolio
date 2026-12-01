@@ -19,10 +19,6 @@
   gap: 20px;
   padding: 12px 0;
 }
-.gallery-hint {
-  font-size: 11px;
-  color: var(--space-dim);
-}
 .gallery-track {
   --slide-width: min(64cqw, 640px);
   position: relative;
@@ -386,9 +382,6 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 6px;
-  }
-  .gallery-hint {
-    font-size: 10px;
   }
   .gallery-caption {
     gap: 12px;

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { ProjectThumbnail } from "@/components/project-thumbnail";
 import { ProjectDialog } from "@/components/project-dialog";
-import { useMotionSetting } from "@/lib/browser-state";
+import { useMotionSetting, usePageVisible } from "@/lib/browser-state";
 import type { Project } from "@/lib/data";
 
 export function ProjectGallery({ projects }: { projects: Project[] }) {
@@ -14,27 +14,57 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
   const track = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const activeRef = useRef(0);
+  const physicalRef = useRef(1);
+  const [physical, setPhysical] = useState(1);
   const drag = useRef({ start: 0, left: 0, down: false, moved: false });
+  const [visible, setVisible] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const { paused } = useMotionSetting();
+  const pageVisible = usePageVisible();
+  const looping = projects.length > 1;
+  const autoplay = looping && visible && pageVisible && !paused && !hovered && !focused && !dragging && !open;
+  const slides = looping
+    ? [
+        { project: projects[projects.length - 1], index: projects.length - 1, clone: true },
+        ...projects.map((project, index) => ({ project, index, clone: false })),
+        { project: projects[0], index: 0, clone: true },
+      ]
+    : projects.map((project, index) => ({ project, index, clone: false }));
 
-  function goTo(index: number, instant = false) {
+  const scrollToPhysical = useCallback((next: number, instant = false) => {
     const container = track.current;
-    const slide = container?.children[index] as HTMLElement | undefined;
+    const slide = container?.children[next] as HTMLElement | undefined;
     if (!container || !slide) return;
-    activeRef.current = index;
-    setActive(index);
+    physicalRef.current = next;
+    setPhysical(next);
     container.scrollTo({
       left: slide.offsetLeft - (container.clientWidth - slide.offsetWidth) / 2,
       behavior: paused || instant ? "instant" : "smooth",
     });
-  }
+  }, [paused]);
+
+  const goTo = useCallback((index: number, instant = false) => {
+    if (!projects.length) return;
+    const next = (index + projects.length) % projects.length;
+    activeRef.current = next;
+    setActive(next);
+    const target = looping && index < 0
+      ? 0
+      : looping && index >= projects.length
+        ? projects.length + 1
+        : next + (looping ? 1 : 0);
+    scrollToPhysical(target, instant);
+  }, [looping, projects.length, scrollToPhysical]);
 
   useEffect(() => {
     const container = track.current;
     if (!container) return;
+    scrollToPhysical(looping ? activeRef.current + 1 : activeRef.current, true);
     // Keep the current thumbnail centered across orientation/viewport changes.
     const observer = new ResizeObserver(() => {
-      const slide = container.children[activeRef.current] as
+      const slide = container.children[physicalRef.current] as
         HTMLElement | undefined;
       if (slide)
         container.scrollTo({
@@ -45,7 +75,24 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
     });
     observer.observe(container);
     return () => observer.disconnect();
+  }, [looping, scrollToPhysical]);
+
+  useEffect(() => {
+    const element = track.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.35 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!autoplay) return;
+    const timer = window.setInterval(() => goTo(activeRef.current + 1), 4500);
+    return () => window.clearInterval(timer);
+  }, [autoplay, goTo]);
 
   function readPosition() {
     const container = track.current;
@@ -61,8 +108,19 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
         distance = next;
       }
     });
-    activeRef.current = nearest;
-    setActive(nearest);
+    physicalRef.current = nearest;
+    setPhysical(nearest);
+    const logical = looping
+      ? (nearest - 1 + projects.length) % projects.length
+      : nearest;
+    activeRef.current = logical;
+    setActive(logical);
+  }
+
+  function finishScroll() {
+    if (!looping) return;
+    if (physicalRef.current === 0) scrollToPhysical(projects.length, true);
+    if (physicalRef.current === projects.length + 1) scrollToPhysical(1, true);
   }
 
   return (
@@ -71,12 +129,22 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
       role="region"
       aria-roledescription="carousel"
       aria-label="Project gallery"
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setHovered(false);
+      }}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
       onKeyDown={(event) => {
         const index =
           event.key === "ArrowRight"
-            ? Math.min(active + 1, projects.length - 1)
+            ? active + 1
             : event.key === "ArrowLeft"
-              ? Math.max(active - 1, 0)
+              ? active - 1
               : event.key === "Home"
                 ? 0
                 : event.key === "End"
@@ -85,26 +153,25 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
         if (index === null) return;
         event.preventDefault();
         goTo(index);
-        (
-          track.current?.children[index]?.querySelector(
-            ".gallery-card",
-          ) as HTMLElement | null
-        )?.focus({ preventScroll: true });
+        if (index >= 0 && index < projects.length) {
+          (
+            track.current?.children[index + (looping ? 1 : 0)]?.querySelector(
+              ".gallery-card",
+            ) as HTMLElement | null
+          )?.focus({ preventScroll: true });
+        }
       }}
     >
       <div className="gallery-topline">
         <span className="micro-label">THE PROJECT ARCHIVE</span>
-        <span className="gallery-hint">
-          {projects.length > 1
-            ? "Swipe or drag to explore · select to open"
-            : "Select the preview to read the project story"}
-        </span>
       </div>
       <div
         className="gallery-track"
         ref={track}
         onScroll={readPosition}
+        onScrollEnd={finishScroll}
         onPointerDown={(event) => {
+          setDragging(true);
           drag.current.down = false;
           drag.current.moved = false;
           if (event.pointerType !== "mouse" || event.button !== 0) return;
@@ -130,13 +197,15 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
           }
         }}
         onPointerUp={(event) => {
+          setDragging(false);
           drag.current.down = false;
           delete event.currentTarget.dataset.dragging;
           if (event.currentTarget.hasPointerCapture(event.pointerId))
             event.currentTarget.releasePointerCapture(event.pointerId);
-          if (drag.current.moved) goTo(activeRef.current);
+          if (drag.current.moved) scrollToPhysical(physicalRef.current);
         }}
         onPointerCancel={(event) => {
+          setDragging(false);
           drag.current.down = false;
           delete event.currentTarget.dataset.dragging;
         }}
@@ -151,15 +220,17 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
           }
         }}
       >
-        {projects.map((project, index) => (
+        {slides.map(({ project, index, clone }, slideIndex) => (
           <div
-            key={project.slug}
+            key={clone ? `${project.slug}-clone-${slideIndex}` : project.slug}
             className="gallery-slide"
             role="group"
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${projects.length}: ${project.title}`}
+            aria-hidden={clone}
+            inert={clone}
             data-position={
-              index === active ? "center" : index < active ? "left" : "right"
+              slideIndex === physical ? "center" : slideIndex < physical ? "left" : "right"
             }
           >
             {(() => {
@@ -237,7 +308,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
           type="button"
           className="gallery-arrow"
           aria-label="Previous project"
-          disabled={active === 0}
+          disabled={!looping}
           onClick={() => goTo(active - 1)}
         >
           <ArrowLeft size={20} />
@@ -245,7 +316,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
         <div
           className="gallery-position"
           role="status"
-          aria-live="polite"
+          aria-live={autoplay ? "off" : "polite"}
           aria-atomic="true"
         >
           <span>{String(active + 1).padStart(2, "0")}</span>
@@ -261,7 +332,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
           type="button"
           className="gallery-arrow"
           aria-label="Next project"
-          disabled={active === projects.length - 1}
+          disabled={!looping}
           onClick={() => goTo(active + 1)}
         >
           <ArrowRight size={20} />
