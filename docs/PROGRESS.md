@@ -90,6 +90,13 @@ Branch: `codex/day-02-content`, based on `codex/day-01-layout` while the Day 1 p
 - Replaced Pawsitive's sleep thumbnail with its happy mascot home screen. Replaced SR-Exam's login thumbnail with its coordinator dashboard. Both images are from the projects' running local web previews using fictional demo data; the portfolio labels them **Demo app screenshot**. AgriRoute retains its labeled repository design reference.
 - Verified the gallery order, image loading, and Pawsitive card on desktop and a 390px mobile viewport. Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026. The default Turbopack build still fails while starting its CSS worker in this environment.
 
+### Day 2 follow-up: Pawsitive mobile preview
+
+- Replaced the wide Pawsitive thumbnail with a 1200 × 750 composition of two real app screens captured at a phone-sized viewport: the happy Home screen and a sample Dr. Whiskers conversation. Each screen sits inside a phone frame so the original mobile interface keeps its proportions.
+- The health activity and conversation content are fictional demo data used only for these captures. The public card now says **Demo app screens** and the alt text describes both views. No demo data or preview code from the Pawsitive source clone is included in this repository.
+- Confirmed both framed screens load in the gallery at desktop and 390px mobile widths, with no page overflow.
+- Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026.
+
 ## Next action: Day 3
 
 After the Day 1 and Day 2 branches are reviewed and merged, configure Supabase and Vercel preview, verify owner-route protections, and connect `ferciano.dev` only after the preview is sound. See `docs/DEVELOPMENT_PLAN.md`.
