@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { ProjectThumbnail } from "@/components/project-thumbnail";
 import { ProjectDialog } from "@/components/project-dialog";
 import { useMotionSetting, usePageVisible } from "@/lib/browser-state";
@@ -19,12 +19,12 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
   const drag = useRef({ start: 0, left: 0, down: false, moved: false });
   const [visible, setVisible] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [manuallyPaused, setManuallyPaused] = useState(false);
   const { paused } = useMotionSetting();
   const pageVisible = usePageVisible();
   const looping = projects.length > 1;
-  const autoplay = looping && visible && pageVisible && !paused && !hovered && !focused && !dragging && !open;
+  const autoplay = looping && visible && pageVisible && !paused && !hovered && !dragging && !manuallyPaused && !open;
   const slides = looping
     ? [
         { project: projects[projects.length - 1], index: projects.length - 1, clone: true },
@@ -82,7 +82,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
     if (!element) return;
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(entry.isIntersecting),
-      { threshold: 0.35 },
+      { threshold: 0.01 },
     );
     observer.observe(element);
     return () => observer.disconnect();
@@ -90,9 +90,26 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
 
   useEffect(() => {
     if (!autoplay) return;
-    const timer = window.setInterval(() => goTo(activeRef.current + 1), 4500);
-    return () => window.clearInterval(timer);
-  }, [autoplay, goTo]);
+    const container = track.current;
+    if (!container) return;
+    let frame = 0;
+    let previous = 0;
+    const move = (now: number) => {
+      if (previous) {
+        const first = container.children[1] as HTMLElement;
+        const clone = container.children[projects.length + 1] as HTMLElement;
+        const firstCenter = first.offsetLeft - (container.clientWidth - first.offsetWidth) / 2;
+        const cloneCenter = clone.offsetLeft - (container.clientWidth - clone.offsetWidth) / 2;
+        let next = container.scrollLeft + Math.min(now - previous, 64) * 0.12;
+        if (next >= cloneCenter) next -= cloneCenter - firstCenter;
+        container.scrollLeft = next;
+      }
+      previous = now;
+      frame = window.requestAnimationFrame(move);
+    };
+    frame = window.requestAnimationFrame(move);
+    return () => window.cancelAnimationFrame(frame);
+  }, [autoplay, projects.length]);
 
   function readPosition() {
     const container = track.current;
@@ -129,16 +146,6 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
       role="region"
       aria-roledescription="carousel"
       aria-label="Project gallery"
-      onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") setHovered(true);
-      }}
-      onPointerLeave={(event) => {
-        if (event.pointerType === "mouse") setHovered(false);
-      }}
-      onFocusCapture={() => setFocused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-      }}
       onKeyDown={(event) => {
         const index =
           event.key === "ArrowRight"
@@ -152,6 +159,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
                   : null;
         if (index === null) return;
         event.preventDefault();
+        setManuallyPaused(true);
         goTo(index);
         if (index >= 0 && index < projects.length) {
           (
@@ -168,8 +176,16 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
       <div
         className="gallery-track"
         ref={track}
+        data-autoplay={autoplay}
         onScroll={readPosition}
         onScrollEnd={finishScroll}
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") setHovered(true);
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "mouse") setHovered(false);
+          if (!drag.current.moved) drag.current.down = false;
+        }}
         onPointerDown={(event) => {
           setDragging(true);
           drag.current.down = false;
@@ -209,14 +225,13 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
           drag.current.down = false;
           delete event.currentTarget.dataset.dragging;
         }}
-        onPointerLeave={() => {
-          if (!drag.current.moved) drag.current.down = false;
-        }}
         onClickCapture={(event) => {
           if (drag.current.moved) {
             event.preventDefault();
             event.stopPropagation();
             drag.current.moved = false;
+          } else if ((event.target as HTMLElement).closest(".gallery-card")) {
+            setManuallyPaused(true);
           }
         }}
       >
@@ -309,7 +324,10 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
           className="gallery-arrow"
           aria-label="Previous project"
           disabled={!looping}
-          onClick={() => goTo(active - 1)}
+          onClick={() => {
+            setManuallyPaused(true);
+            goTo(active - 1);
+          }}
         >
           <ArrowLeft size={20} />
         </button>
@@ -333,9 +351,23 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
           className="gallery-arrow"
           aria-label="Next project"
           disabled={!looping}
-          onClick={() => goTo(active + 1)}
+          onClick={() => {
+            setManuallyPaused(true);
+            goTo(active + 1);
+          }}
         >
           <ArrowRight size={20} />
+        </button>
+        <button
+          type="button"
+          className="gallery-play-toggle"
+          aria-label={manuallyPaused ? "Play project carousel" : "Pause project carousel"}
+          aria-pressed={manuallyPaused}
+          disabled={paused || !looping}
+          onClick={() => setManuallyPaused((value) => !value)}
+        >
+          {manuallyPaused ? <Play size={14} /> : <Pause size={14} />}
+          <span>{manuallyPaused ? "Play" : "Pause"}</span>
         </button>
       </div>
       <ProjectDialog
