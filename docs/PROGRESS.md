@@ -104,6 +104,13 @@ Branch: `codex/day-02-content`, based on `codex/day-01-layout` while the Day 1 p
 - Verified the new image in the desktop gallery and at a 390px mobile viewport; it loads without horizontal page overflow.
 - Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026.
 
+### Day 2 follow-up: curated project archive
+
+- Removed the filter, search, empty state, and count from Projects. Renamed the section to **My projects, so far.** with a shorter introduction to the featured work and GitHub archive.
+- Replaced the card's framework list with verified programming-language points: Pawsitive (TypeScript, Python), SR-Exam (TypeScript, Rust), and AgriRoute (Dart). Verified against each public repository's GitHub language listing.
+- Added a fourth **More on GitHub** card linking directly to Ferciano's public repository list. Its 4×4 thumbnail mixes captured public repository pages for Hey-Slides, Lab-Guard, the NLP cyberbullying project, face recognition, the OOP project, and HCI redesign, plus the HCI interface running locally and result/chart images from the HCI and Lab-Guard repositories. The collage is a teaser for the archive; repository-page crops are not app screenshots.
+- Verified all four gallery links, card labels, and loaded archive image in the browser at desktop and 390px mobile widths. Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026.
+
 ## Next action: Day 3
 
 After the Day 1 and Day 2 branches are reviewed and merged, configure Supabase and Vercel preview, verify owner-route protections, and connect `ferciano.dev` only after the preview is sound. See `docs/DEVELOPMENT_PLAN.md`.

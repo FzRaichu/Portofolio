@@ -196,11 +196,30 @@
   font-weight: 450;
   letter-spacing: -0.04em;
 }
-.gallery-caption p {
+.gallery-caption > div {
+  min-width: 0;
+}
+.gallery-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 13px;
   font-size: 10px;
   color: var(--space-dim);
-  margin-top: 7px;
+  margin-top: 9px;
   line-height: 1.7;
+}
+.gallery-languages span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gallery-languages span::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--space-accent);
+  flex-shrink: 0;
 }
 .gallery-caption > svg {
   margin-left: auto;

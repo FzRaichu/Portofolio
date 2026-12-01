@@ -1,6 +1,6 @@
 # Ferciano's portfolio
 
-A Next.js 16 / React 19 portfolio with a continuous Three.js space journey, accessible section navigation, searchable projects, a terminal, an owner editor, and a private contact inbox.
+A Next.js 16 / React 19 portfolio with a continuous Three.js space journey, accessible section navigation, a project gallery, a terminal, an owner editor, and a private contact inbox.
 
 ## Development direction
 
@@ -17,12 +17,12 @@ Open http://localhost:3000. The public portfolio opens directly; scroll through 
 
 ## Content
 
-- `src/lib/data.ts`: default profile, skills, projects, fun facts, and music. The public gallery features Pawsitive, SR-Exam, and AgriRoute. Add further real projects here when ready.
+- `src/lib/data.ts`: default profile, skills, projects, fun facts, and music. The public gallery features Pawsitive, SR-Exam, AgriRoute, and a 4×4 preview of more public work linked to the GitHub repository list.
 - Owner mode: open **For you**, enter **Ferciano**, then your existing owner credential. Edit name and role directly. Expand **Edit profile & links** for the bio, tagline, location, education, email, social links, and resume. Fields save on blur; errors are shown instead of pretending a save worked.
 - Leave optional social links or resume blank to hide them. To use a local resume, place your actual PDF in `public/resume.pdf` and set the resume URL to `/resume.pdf`.
 - Saved Redis values override file defaults. New field updates use `portfolio:site-content:fields`; legacy `portfolio:site-content` values are still read.
 - Project thumbnails: put screenshots in `public/projects/` and set each project’s `thumbnail: { src: "/projects/your-image.webp", alt: "Describe the screen" }` in `src/lib/data.ts`. An 8:5 image fits the gallery frame. Pawsitive uses three tall phone-framed screens from its local web preview: Food, Home with the happy mascot, and a sample Dr. Whiskers chat. SR-Exam shows its coordinator dashboard. These previews use fictional demo data and are labeled accordingly. AgriRoute uses the admin dashboard design reference included in its repository because its Android build could not finish in this environment; the card labels it as a reference. Missing thumbnails show a labeled fallback.
-- The gallery supports arrows, Left/Right and Home/End keys, mouse dragging, and native horizontal touch scrolling. Each current card opens its project repository in a new tab. Cards can also use the built-in larger preview and story dialog when `openGithubOnClick` is omitted.
+- The gallery supports arrows, Left/Right and Home/End keys, mouse dragging, and native horizontal touch scrolling. The first three cards open their project repositories; the final collage opens the GitHub repository list. Card captions show verified programming languages. Cards can also use the built-in larger preview and story dialog when `openGithubOnClick` is omitted.
 - Section links such as `/#projects` can be shared. Native scrolling preserves form and terminal state while browsing.
 - Open **For the curious** in About for the terminal and fun facts. Existing `/#fun` links open this disclosure.
 

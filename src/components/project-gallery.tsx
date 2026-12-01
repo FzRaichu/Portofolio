@@ -173,7 +173,11 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
                     <span className="gallery-expand">
                       <ArrowUpRight size={20} />
                       <span>
-                        {project.openGithubOnClick ? "Open GitHub" : "Explore project"}
+                        {project.githubDestination === "profile"
+                          ? "Explore GitHub"
+                          : project.openGithubOnClick
+                            ? "Open GitHub"
+                            : "Explore project"}
                       </span>
                     </span>
                   </div>
@@ -183,7 +187,11 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
                     </span>
                     <div>
                       <h3>{project.title}</h3>
-                      <p>{project.tags.slice(0, 3).join(" / ")}</p>
+                      <div className="gallery-languages" aria-label="Languages used">
+                        {project.languages.map((language) => (
+                          <span key={language}>{language}</span>
+                        ))}
+                      </div>
                     </div>
                     <ArrowUpRight size={22} />
                   </div>
@@ -195,7 +203,11 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
                   href={project.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Open ${project.title} repository on GitHub (new tab)`}
+                  aria-label={
+                    project.githubDestination === "profile"
+                      ? "Explore Ferciano's GitHub repositories (new tab)"
+                      : `Open ${project.title} repository on GitHub (new tab)`
+                  }
                   onFocus={() => goTo(index)}
                 >
                   {content}

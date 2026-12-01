@@ -34,7 +34,9 @@ export type Project = {
   approach: string;
   learnings: string;
   tags: string[];
+  languages: string[];
   github?: string;
+  githubDestination?: "profile" | "repository";
   live?: string;
   featured?: boolean;
   sample?: boolean;
@@ -53,6 +55,7 @@ export const projects: Project[] = [
     approach: "An Expo and React Native app tracks daily activity, nutrition, and sleep. A Python FastAPI backend serves the health recommender and chatbot.",
     learnings: "Clear visual feedback can make habit tracking more approachable without presenting it as a medical diagnosis.",
     tags: ["Expo", "React Native", "TypeScript", "FastAPI"],
+    languages: ["TypeScript", "Python"],
     github: "https://github.com/FzRaichu/OLAP-FIeLD_Health",
     openGithubOnClick: true,
     featured: true,
@@ -71,6 +74,7 @@ export const projects: Project[] = [
     approach: "A Tauri desktop app combines a React and TypeScript interface with Rust commands and a Supabase-backed data layer.",
     learnings: "Role-specific screens keep complex exam operations clear for each person involved.",
     tags: ["Tauri", "React", "TypeScript", "Rust"],
+    languages: ["TypeScript", "Rust"],
     github: "https://github.com/FzRaichu/LC167-techtest-261",
     openGithubOnClick: true,
     featured: true,
@@ -89,6 +93,7 @@ export const projects: Project[] = [
     approach: "A Flutter and Dart app uses Supabase for its backend, with maps and routing tools for delivery flows.",
     learnings: "Bringing several logistics roles into one experience calls for clear handoffs and readable route information.",
     tags: ["Flutter", "Dart", "Supabase"],
+    languages: ["Dart"],
     github: "https://github.com/FzRaichu/AgriRoute",
     openGithubOnClick: true,
     featured: true,
@@ -96,6 +101,25 @@ export const projects: Project[] = [
       src: "/projects/agriroute.png",
       alt: "AgriRoute admin dashboard design reference showing logistics statistics, bookings, and routes",
       label: "SOURCE DESIGN REFERENCE",
+    },
+  },
+  {
+    slug: "github-archive",
+    title: "More on GitHub",
+    summary: "More experiments, prototypes, and coursework live in my GitHub archive.",
+    description: "A wider collection of public work, including Lab-Guard, Hey-Slides, NLP experiments, computer vision, and an HCI redesign.",
+    problem: "Keep smaller experiments and class projects discoverable beyond the featured work.",
+    approach: "Browse the public repositories and their source material directly on GitHub.",
+    learnings: "Each project adds another piece to the ongoing learning process.",
+    tags: ["Python", "JavaScript", "Computer Vision", "NLP"],
+    languages: ["Python", "JavaScript"],
+    github: "https://github.com/FzRaichu?tab=repositories",
+    githubDestination: "profile",
+    openGithubOnClick: true,
+    thumbnail: {
+      src: "/projects/github-archive.png",
+      alt: "A four by four collage of Ferciano's other public project interfaces, repository pages, and result charts",
+      label: "EXPLORE THE ARCHIVE",
     },
   },
 ];
