@@ -77,6 +77,28 @@
 .gallery-card:hover {
   opacity: 1;
 }
+.gallery-card .gallery-image {
+  animation: gallery-drift 5.8s ease-in-out infinite;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s;
+  transform-style: preserve-3d;
+}
+.gallery-slide:nth-child(2n) .gallery-image {
+  animation-delay: -2.6s;
+}
+@media (hover: hover) {
+  .gallery-card:hover .gallery-image {
+    animation-play-state: paused;
+    transform: translateY(-8px) rotateY(-7deg) rotateX(3deg);
+    box-shadow: 14px 30px 56px -30px #000b, -6px 0 0 -3px var(--space-accent);
+  }
+  .gallery-slide:nth-child(even) .gallery-card:hover .gallery-image {
+    transform: translateY(-8px) rotateY(7deg) rotateX(3deg);
+  }
+}
+@keyframes gallery-drift {
+  0%, 100% { transform: translateY(0) rotateX(0deg); }
+  50% { transform: translateY(-5px) rotateX(1.2deg); }
+}
 .gallery-card:focus-visible {
   outline-offset: 7px;
   border-radius: 10px;
@@ -393,6 +415,7 @@
   }
 }
 html[data-motion="still"] .gallery-card,
+html[data-motion="still"] .gallery-image,
 html[data-motion="still"] .gallery-progress > span,
 html[data-motion="still"] .gallery-expand span,
 html[data-motion="still"] .project-detail,
@@ -402,6 +425,7 @@ html[data-motion="still"] .project-detail-scroll {
 }
 @media (prefers-reduced-motion: reduce) {
   .gallery-card,
+  .gallery-image,
   .gallery-progress > span,
   .gallery-expand span,
   .project-detail,

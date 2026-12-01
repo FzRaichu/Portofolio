@@ -38,11 +38,46 @@ export type Project = {
   live?: string;
   featured?: boolean;
   sample?: boolean;
+  openGithubOnClick?: boolean;
   thumbnail?: { src: string; alt: string };
 };
 
 // Safe public seed for the planned persistent content layer.
 export const projects: Project[] = [
+  {
+    slug: "agriroute",
+    title: "AgriRoute",
+    summary: "A logistics platform connecting farmers, drivers, and coordinators for shared produce deliveries.",
+    description: "AgriRoute explores more efficient agricultural deliveries through a Flutter mobile app and a coordinating admin panel backed by Supabase.",
+    problem: "Coordinate produce deliveries across farmers, drivers, and logistics coordinators.",
+    approach: "A Flutter and Dart app uses Supabase for its backend, with maps and routing tools for delivery flows.",
+    learnings: "Bringing several logistics roles into one experience calls for clear handoffs and readable route information.",
+    tags: ["Flutter", "Dart", "Supabase"],
+    github: "https://github.com/FzRaichu/AgriRoute",
+    openGithubOnClick: true,
+    featured: true,
+    thumbnail: {
+      src: "/projects/agriroute.svg",
+      alt: "Illustrated concept preview of AgriRoute's agricultural delivery routes",
+    },
+  },
+  {
+    slug: "olap-field",
+    title: "OLAP-FIeLD",
+    summary: "FreshLink matches produce sellers with buyers using distance and freshness rules.",
+    description: "A Garuda Hacks team project where farmers list produce and businesses find stock that can arrive fresh. The repository documents a working Rust API and a frontend still being connected.",
+    problem: "Help businesses discover fresh produce that can reach them before its shelf life runs out.",
+    approach: "A rule-based matching engine in Rust uses PostgreSQL and PostGIS for distance, with a Next.js and TypeScript interface in progress.",
+    learnings: "Deterministic freshness rules make the matching decision explainable while the frontend evolves.",
+    tags: ["Next.js", "TypeScript", "Rust", "PostGIS"],
+    github: "https://github.com/FzRaichu/OLAP-FIeLD",
+    openGithubOnClick: true,
+    featured: true,
+    thumbnail: {
+      src: "/projects/olap-field.svg",
+      alt: "Illustrated concept preview of FreshLink's produce freshness matching",
+    },
+  },
   {
     slug: "ferciano-portfolio",
     title: "Ferciano Portfolio",

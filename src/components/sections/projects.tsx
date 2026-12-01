@@ -27,8 +27,8 @@ export function Projects() {
             </h2>
           </div>
           <p className="section-intro">
-            A closer look at this portfolio as it takes shape. More project stories
-            will appear as they are ready.
+            From agricultural logistics to freshness-aware matching and this
+            portfolio. Select a project to explore the work.
           </p>
         </ScrollReveal>
         <div className="project-toolbar">

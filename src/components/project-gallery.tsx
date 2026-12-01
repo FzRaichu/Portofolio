@@ -87,8 +87,8 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
         goTo(index);
         (
           track.current?.children[index]?.querySelector(
-            "button",
-          ) as HTMLButtonElement | null
+            ".gallery-card",
+          ) as HTMLElement | null
         )?.focus({ preventScroll: true });
       }}
     >
@@ -162,41 +162,61 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
               index === active ? "center" : index < active ? "left" : "right"
             }
           >
-            <button
-              type="button"
-              className="gallery-card"
-              aria-label={`View ${project.title}`}
-              aria-haspopup="dialog"
-              onFocus={() => goTo(index)}
-              onClick={(event) => {
-                opener.current = event.currentTarget;
-                setSelected(index);
-                setOpen(true);
-              }}
-            >
-              <div className="gallery-image">
-                <ProjectThumbnail project={project} />
-                <span className="gallery-image-label">
-                  {project.sample
-                    ? "SAMPLE PREVIEW"
-                    : "SELECTED WORK"}
-                </span>
-                <span className="gallery-expand">
-                  <ArrowUpRight size={20} />
-                  <span>Explore project</span>
-                </span>
-              </div>
-              <div className="gallery-caption">
-                <span className="gallery-number">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3>{project.title}</h3>
-                  <p>{project.tags.slice(0, 3).join(" / ")}</p>
-                </div>
-                <ArrowUpRight size={22} />
-              </div>
-            </button>
+            {(() => {
+              const content = (
+                <>
+                  <div className="gallery-image">
+                    <ProjectThumbnail project={project} />
+                    <span className="gallery-image-label">
+                      {project.sample ? "SAMPLE PREVIEW" : "SELECTED WORK"}
+                    </span>
+                    <span className="gallery-expand">
+                      <ArrowUpRight size={20} />
+                      <span>
+                        {project.openGithubOnClick ? "Open GitHub" : "Explore project"}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="gallery-caption">
+                    <span className="gallery-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <h3>{project.title}</h3>
+                      <p>{project.tags.slice(0, 3).join(" / ")}</p>
+                    </div>
+                    <ArrowUpRight size={22} />
+                  </div>
+                </>
+              );
+              return project.openGithubOnClick && project.github ? (
+                <a
+                  className="gallery-card"
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open ${project.title} repository on GitHub (new tab)`}
+                  onFocus={() => goTo(index)}
+                >
+                  {content}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className="gallery-card"
+                  aria-label={`View ${project.title}`}
+                  aria-haspopup="dialog"
+                  onFocus={() => goTo(index)}
+                  onClick={(event) => {
+                    opener.current = event.currentTarget;
+                    setSelected(index);
+                    setOpen(true);
+                  }}
+                >
+                  {content}
+                </button>
+              );
+            })()}
           </div>
         ))}
       </div>

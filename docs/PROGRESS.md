@@ -62,6 +62,13 @@ Branch: `codex/day-02-content`, based on `codex/day-01-layout` while the Day 1 p
 - Added GitHub Actions CI on Node 22 for `npm ci`, lint, typecheck, tests, and build. It needs no production secrets.- Local verification: lint, typecheck, 13 tests, and the production build passed on 1 December 2026. CI has not run on GitHub yet; live browser and device checks remain to be done before merge.
 - Remaining: merge/review Day 1 and this dependent branch; supply additional real projects and confirm personal skill claims. Supabase, Vercel/domain, studio, and friend gifts belong to Days 3–7. Redis is unconfigured locally, so edits are not durable yet.
 
+### Day 2 follow-up: real project gallery
+
+- Added AgriRoute and OLAP-FIeLD from Ferciano's public GitHub repositories to Projects, alongside the existing portfolio project. Descriptions reflect the repositories' current scope; the OLAP-FIeLD frontend remains in progress.
+- Added original, labeled concept illustrations. The two new cards open their repositories in a new tab; the portfolio card retains its detail dialog. Card previews drift subtly and tilt at their edges on hover, with animation disabled for Still view and reduced motion.
+- Checked the narrow browser preview: all three cards render, both repository URLs are correct, the next arrow selects OLAP-FIeLD, and there is no horizontal page overflow. A full desktop viewport and physical device check remain pending.
+- Lint, typecheck, and all 13 tests passed. A production build passed with `next build --webpack`; the default Turbopack build failed while starting a child process from PostCSS in this environment. This failure did not point to the new project code. The local Redis warning remains unchanged.
+
 ## Next action: Day 3
 
 After the Day 1 and Day 2 branches are reviewed and merged, configure Supabase and Vercel preview, verify owner-route protections, and connect `ferciano.dev` only after the preview is sound. See `docs/DEVELOPMENT_PLAN.md`.
