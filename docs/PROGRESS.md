@@ -69,6 +69,12 @@ Branch: `codex/day-02-content`, based on `codex/day-01-layout` while the Day 1 p
 - Checked the narrow browser preview: all three cards render, both repository URLs are correct, the next arrow selects OLAP-FIeLD, and there is no horizontal page overflow. A full desktop viewport and physical device check remain pending.
 - Lint, typecheck, and all 13 tests passed. A production build passed with `next build --webpack`; the default Turbopack build failed while starting a child process from PostCSS in this environment. This failure did not point to the new project code. The local Redis warning remains unchanged.
 
+### Day 2 correction: project identities
+
+- Corrected OLAP FIeLD to link to `FzRaichu/OLAP-FIeLD_Health`. The card now describes Pawsitive, its daily nutrition/activity/sleep tracking, Expo app, and FastAPI backend. Replaced the agricultural matching illustration with a labeled health concept.
+- Replaced the third portfolio card with SR-Exam, linking to `FzRaichu/LC167-techtest-261`. Its copy reflects the repository's exam scheduling, proctoring, and reporting workflows, with a new illustrated concept. The public gallery now contains exactly AgriRoute, OLAP FIeLD, and SR-Exam.
+- Verified the three card labels and repository links in the narrow browser preview, loaded all three illustrations, selected SR-Exam with the gallery arrows, and confirmed no horizontal overflow. Lint, typecheck, all 13 tests, and the webpack production build passed.
+
 ## Next action: Day 3
 
 After the Day 1 and Day 2 branches are reviewed and merged, configure Supabase and Vercel preview, verify owner-route protections, and connect `ferciano.dev` only after the preview is sound. See `docs/DEVELOPMENT_PLAN.md`.

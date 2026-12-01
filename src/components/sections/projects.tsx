@@ -27,8 +27,8 @@ export function Projects() {
             </h2>
           </div>
           <p className="section-intro">
-            From agricultural logistics to freshness-aware matching and this
-            portfolio. Select a project to explore the work.
+            From agricultural logistics to everyday health and exam management.
+            Select a project to open its GitHub repository.
           </p>
         </ScrollReveal>
         <div className="project-toolbar">
