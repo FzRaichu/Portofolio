@@ -97,6 +97,13 @@ Branch: `codex/day-02-content`, based on `codex/day-01-layout` while the Day 1 p
 - Confirmed both framed screens load in the gallery at desktop and 390px mobile widths, with no page overflow.
 - Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026.
 
+### Day 2 follow-up: taller Pawsitive preview
+
+- Replaced the two-phone Pawsitive thumbnail with three taller phone frames in the requested order: Food, Home/dashboard, and Chat Doctor. Captured each real screen from Pawsitive's local web preview at a proportional mobile scale so content is not stretched or cut off.
+- The activity, food entries, recommendations, and conversation are fictional demo data used only for the captures. The gallery still labels the image **Demo app screens**. No preview changes to the Pawsitive source are committed here.
+- Verified the new image in the desktop gallery and at a 390px mobile viewport; it loads without horizontal page overflow.
+- Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026.
+
 ## Next action: Day 3
 
 After the Day 1 and Day 2 branches are reviewed and merged, configure Supabase and Vercel preview, verify owner-route protections, and connect `ferciano.dev` only after the preview is sound. See `docs/DEVELOPMENT_PLAN.md`.

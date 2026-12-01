@@ -57,8 +57,8 @@ export const projects: Project[] = [
     openGithubOnClick: true,
     featured: true,
     thumbnail: {
-      src: "/projects/pawsitive-duo.png",
-      alt: "Two framed Pawsitive app screens: a happy mascot on Home and a sample Dr. Whiskers chat",
+      src: "/projects/pawsitive-trio.png",
+      alt: "Three tall Pawsitive phone screens showing Food, the happy Home dashboard, and a sample Dr. Whiskers chat",
       label: "DEMO APP SCREENS",
     },
   },
