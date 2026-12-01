@@ -45,26 +45,8 @@ export type Project = {
 // Safe public seed for the planned persistent content layer.
 export const projects: Project[] = [
   {
-    slug: "agriroute",
-    title: "AgriRoute",
-    summary: "A logistics platform connecting farmers, drivers, and coordinators for shared produce deliveries.",
-    description: "AgriRoute explores more efficient agricultural deliveries through a Flutter mobile app and a coordinating admin panel backed by Supabase.",
-    problem: "Coordinate produce deliveries across farmers, drivers, and logistics coordinators.",
-    approach: "A Flutter and Dart app uses Supabase for its backend, with maps and routing tools for delivery flows.",
-    learnings: "Bringing several logistics roles into one experience calls for clear handoffs and readable route information.",
-    tags: ["Flutter", "Dart", "Supabase"],
-    github: "https://github.com/FzRaichu/AgriRoute",
-    openGithubOnClick: true,
-    featured: true,
-    thumbnail: {
-      src: "/projects/agriroute.png",
-      alt: "AgriRoute admin dashboard design reference showing logistics statistics, bookings, and routes",
-      label: "SOURCE DESIGN REFERENCE",
-    },
-  },
-  {
-    slug: "olap-field",
-    title: "OLAP FIeLD",
+    slug: "pawsitive",
+    title: "Pawsitive",
     summary: "Pawsitive turns daily nutrition, walking, and sleep into an approachable health journey.",
     description: "A Garuda Hacks health gamification project. A mascot reflects daily habits, supported by a health status recommender and a lifestyle chatbot.",
     problem: "Make patterns in everyday health habits easier to notice and understand.",
@@ -75,9 +57,9 @@ export const projects: Project[] = [
     openGithubOnClick: true,
     featured: true,
     thumbnail: {
-      src: "/projects/olap-field.png",
-      alt: "Screenshot of Pawsitive's sleep tracking screen with a 7.5-hour entry",
-      label: "APP SCREENSHOT",
+      src: "/projects/pawsitive.png",
+      alt: "Screenshot of the Pawsitive home screen with a smiling mascot and health activity cards",
+      label: "DEMO APP SCREENSHOT",
     },
   },
   {
@@ -94,8 +76,26 @@ export const projects: Project[] = [
     featured: true,
     thumbnail: {
       src: "/projects/sr-exam.png",
-      alt: "Screenshot of the SR-Exam login screen with its logo and sign-in form",
-      label: "APP SCREENSHOT",
+      alt: "Screenshot of the SR-Exam coordinator dashboard with example exam schedules",
+      label: "DEMO APP SCREENSHOT",
+    },
+  },
+  {
+    slug: "agriroute",
+    title: "AgriRoute",
+    summary: "A logistics platform connecting farmers, drivers, and coordinators for shared produce deliveries.",
+    description: "AgriRoute explores more efficient agricultural deliveries through a Flutter mobile app and a coordinating admin panel backed by Supabase.",
+    problem: "Coordinate produce deliveries across farmers, drivers, and logistics coordinators.",
+    approach: "A Flutter and Dart app uses Supabase for its backend, with maps and routing tools for delivery flows.",
+    learnings: "Bringing several logistics roles into one experience calls for clear handoffs and readable route information.",
+    tags: ["Flutter", "Dart", "Supabase"],
+    github: "https://github.com/FzRaichu/AgriRoute",
+    openGithubOnClick: true,
+    featured: true,
+    thumbnail: {
+      src: "/projects/agriroute.png",
+      alt: "AgriRoute admin dashboard design reference showing logistics statistics, bookings, and routes",
+      label: "SOURCE DESIGN REFERENCE",
     },
   },
 ];

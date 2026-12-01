@@ -59,7 +59,8 @@ Branch: `codex/day-02-content`, based on `codex/day-01-layout` while the Day 1 p
 
 - Replaced the three generic public projects with the real in-development Ferciano Portfolio repository and an original illustrated preview. The gallery remains functional with one project; future projects can be added to the public seed without changing the gallery.
 - Changed Skills to Portfolio stack, limited to technologies verified in this repository. Added the confirmed GitHub profile and removed the false CS-student terminal line.
-- Added GitHub Actions CI on Node 22 for `npm ci`, lint, typecheck, tests, and build. It needs no production secrets.- Local verification: lint, typecheck, 13 tests, and the production build passed on 1 December 2026. CI has not run on GitHub yet; live browser and device checks remain to be done before merge.
+- Added GitHub Actions CI on Node 22 for `npm ci`, lint, typecheck, tests, and build. It needs no production secrets.
+- Local verification: lint, typecheck, 13 tests, and the production build passed on 1 December 2026. CI has not run on GitHub yet; live browser and device checks remain to be done before merge.
 - Remaining: merge/review Day 1 and this dependent branch; supply additional real projects and confirm personal skill claims. Supabase, Vercel/domain, studio, and friend gifts belong to Days 3–7. Redis is unconfigured locally, so edits are not durable yet.
 
 ### Day 2 follow-up: real project gallery
@@ -82,6 +83,12 @@ Branch: `codex/day-02-content`, based on `codex/day-01-layout` while the Day 1 p
 - Removed the three original concept SVGs. The gallery keeps its existing carousel, motion, and GitHub link behavior.
 - Narrow browser preview confirmed all three PNGs load, the gallery arrows reach each card, the AgriRoute reference label is visible, and the page has no horizontal overflow.
 - Local verification: lint and typecheck passed, all 13 portfolio tests passed, and `next build --webpack` passed. The default Turbopack build remains unverified in this follow-up because of the earlier PostCSS child-process issue on this machine.
+
+### Day 2 follow-up: gallery order and preview screens
+
+- Renamed the OLAP-FIeLD_Health card to **Pawsitive** and reordered the public gallery to Pawsitive, SR-Exam, then AgriRoute.
+- Replaced Pawsitive's sleep thumbnail with its happy mascot home screen. Replaced SR-Exam's login thumbnail with its coordinator dashboard. Both images are from the projects' running local web previews using fictional demo data; the portfolio labels them **Demo app screenshot**. AgriRoute retains its labeled repository design reference.
+- Verified the gallery order, image loading, and Pawsitive card on desktop and a 390px mobile viewport. Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026. The default Turbopack build still fails while starting its CSS worker in this environment.
 
 ## Next action: Day 3
 
