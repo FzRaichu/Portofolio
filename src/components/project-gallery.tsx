@@ -168,7 +168,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
                   <div className="gallery-image">
                     <ProjectThumbnail project={project} />
                     <span className="gallery-image-label">
-                      {project.sample ? "SAMPLE PREVIEW" : "SELECTED WORK"}
+                      {project.thumbnail?.label ?? (project.sample ? "SAMPLE PREVIEW" : "SELECTED WORK")}
                     </span>
                     <span className="gallery-expand">
                       <ArrowUpRight size={20} />

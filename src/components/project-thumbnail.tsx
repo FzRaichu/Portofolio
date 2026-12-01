@@ -3,7 +3,7 @@ import type { Project } from "@/lib/data";
 
 export function ProjectThumbnail({ project }: { project: Project }) {
   return (
-    <div className="project-thumbnail">
+    <div className={`project-thumbnail project-thumbnail-${project.slug}`}>
       {project.thumbnail ? (
         <Image
           src={project.thumbnail.src}

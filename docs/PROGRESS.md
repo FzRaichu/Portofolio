@@ -75,6 +75,14 @@ Branch: `codex/day-02-content`, based on `codex/day-01-layout` while the Day 1 p
 - Replaced the third portfolio card with SR-Exam, linking to `FzRaichu/LC167-techtest-261`. Its copy reflects the repository's exam scheduling, proctoring, and reporting workflows, with a new illustrated concept. The public gallery now contains exactly AgriRoute, OLAP FIeLD, and SR-Exam.
 - Verified the three card labels and repository links in the narrow browser preview, loaded all three illustrations, selected SR-Exam with the gallery arrows, and confirmed no horizontal overflow. Lint, typecheck, all 13 tests, and the webpack production build passed.
 
+### Day 2 follow-up: source-based thumbnails
+
+- Ran SR-Exam's Vite interface and captured its actual login screen. Ran Pawsitive's Expo web interface and captured its sleep-tracking screen. Both screenshots are now local PNG thumbnails in `public/projects/`.
+- Tried AgriRoute's Flutter web target, but the repo has no web platform configured and Windows application control blocked Flutter's shader compiler. Started a headless Android emulator, but the Gradle build did not finish, so no live AgriRoute screenshot was available. Used the admin dashboard design reference already supplied in `AgriRoute/FrontEndReferences` instead, labeled **Source design reference** on the card. This image should be replaced when a live app screenshot is available.
+- Removed the three original concept SVGs. The gallery keeps its existing carousel, motion, and GitHub link behavior.
+- Narrow browser preview confirmed all three PNGs load, the gallery arrows reach each card, the AgriRoute reference label is visible, and the page has no horizontal overflow.
+- Local verification: lint and typecheck passed, all 13 portfolio tests passed, and `next build --webpack` passed. The default Turbopack build remains unverified in this follow-up because of the earlier PostCSS child-process issue on this machine.
+
 ## Next action: Day 3
 
 After the Day 1 and Day 2 branches are reviewed and merged, configure Supabase and Vercel preview, verify owner-route protections, and connect `ferciano.dev` only after the preview is sound. See `docs/DEVELOPMENT_PLAN.md`.

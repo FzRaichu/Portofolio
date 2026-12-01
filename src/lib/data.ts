@@ -39,7 +39,7 @@ export type Project = {
   featured?: boolean;
   sample?: boolean;
   openGithubOnClick?: boolean;
-  thumbnail?: { src: string; alt: string };
+  thumbnail?: { src: string; alt: string; label?: string };
 };
 
 // Safe public seed for the planned persistent content layer.
@@ -57,8 +57,9 @@ export const projects: Project[] = [
     openGithubOnClick: true,
     featured: true,
     thumbnail: {
-      src: "/projects/agriroute.svg",
-      alt: "Illustrated concept preview of AgriRoute's agricultural delivery routes",
+      src: "/projects/agriroute.png",
+      alt: "AgriRoute admin dashboard design reference showing logistics statistics, bookings, and routes",
+      label: "SOURCE DESIGN REFERENCE",
     },
   },
   {
@@ -74,8 +75,9 @@ export const projects: Project[] = [
     openGithubOnClick: true,
     featured: true,
     thumbnail: {
-      src: "/projects/olap-field.svg",
-      alt: "Illustrated concept preview of Pawsitive's nutrition, activity, and sleep tracking",
+      src: "/projects/olap-field.png",
+      alt: "Screenshot of Pawsitive's sleep tracking screen with a 7.5-hour entry",
+      label: "APP SCREENSHOT",
     },
   },
   {
@@ -91,8 +93,9 @@ export const projects: Project[] = [
     openGithubOnClick: true,
     featured: true,
     thumbnail: {
-      src: "/projects/sr-exam.svg",
-      alt: "Illustrated concept preview of SR-Exam's scheduling and exam management dashboard",
+      src: "/projects/sr-exam.png",
+      alt: "Screenshot of the SR-Exam login screen with its logo and sign-in form",
+      label: "APP SCREENSHOT",
     },
   },
 ];

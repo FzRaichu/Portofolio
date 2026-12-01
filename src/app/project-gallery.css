@@ -124,6 +124,9 @@
   height: 100%;
   object-fit: cover;
 }
+.project-thumbnail-agriroute img {
+  object-position: left center;
+}
 .project-thumbnail-fallback {
   display: grid;
   place-content: center;
