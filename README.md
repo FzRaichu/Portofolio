@@ -17,11 +17,11 @@ Open http://localhost:3000. The public portfolio opens directly; scroll through 
 
 ## Content
 
-- `src/lib/data.ts`: default profile, skills, projects, fun facts, and music. Projects and skills still contain template content pending real project details.
+- `src/lib/data.ts`: default profile, skills, projects, fun facts, and music. The public seed features the in-development Ferciano Portfolio and technologies verified in this repository. Add further real projects here when ready.
 - Owner mode: open **For you**, enter **Ferciano**, then your existing owner credential. Edit name and role directly. Expand **Edit profile & links** for the bio, tagline, location, education, email, social links, and resume. Fields save on blur; errors are shown instead of pretending a save worked.
 - Leave optional social links or resume blank to hide them. To use a local resume, place your actual PDF in `public/resume.pdf` and set the resume URL to `/resume.pdf`.
 - Saved Redis values override file defaults. New field updates use `portfolio:site-content:fields`; legacy `portfolio:site-content` values are still read.
-- Project thumbnails: put screenshots in `public/projects/` and set each project’s `thumbnail: { src: "/projects/your-image.webp", alt: "Describe the screen" }` in `src/lib/data.ts`. An 8:5 image fits the gallery frame. The three included SVGs are original illustrative samples, not screenshots of finished projects. Missing thumbnails show a labeled fallback.
+- Project thumbnails: put screenshots in `public/projects/` and set each projectâ€™s `thumbnail: { src: "/projects/your-image.webp", alt: "Describe the screen" }` in `src/lib/data.ts`. An 8:5 image fits the gallery frame. The featured SVG is an illustrated preview of this portfolio, not a captured screenshot. Missing thumbnails show a labeled fallback.
 - The gallery supports arrows, Left/Right and Home/End keys, mouse dragging, and native horizontal touch scrolling. Open a thumbnail for the larger preview and story; the detail view has its own navigation, Close, and Escape support.
 - Section links such as `/#projects` can be shared. Native scrolling preserves form and terminal state while browsing.
 - Open **For the curious** in About for the terminal and fun facts. Existing `/#fun` links open this disclosure.

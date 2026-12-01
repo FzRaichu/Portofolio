@@ -27,8 +27,8 @@ export function Projects() {
             </h2>
           </div>
           <p className="section-intro">
-            A closer look at the things I build. Explore the gallery, then open
-            a project for the story behind it.
+            A closer look at this portfolio as it takes shape. More project stories
+            will appear as they are ready.
           </p>
         </ScrollReveal>
         <div className="project-toolbar">
@@ -58,8 +58,7 @@ export function Projects() {
           </label>
         </div>
         <p role="status" className="section-note project-count">
-          {filtered.length} project{filtered.length === 1 ? "" : "s"} · sample
-          content
+          {filtered.length} project{filtered.length === 1 ? "" : "s"}
         </p>
         {filtered.length === 0 && (
           <div className="project-empty">
@@ -82,6 +81,7 @@ export function Projects() {
             projects={filtered}
           />
         )}
+        <p className="section-note">More projects coming soon.</p>
       </div>
     </section>
   );

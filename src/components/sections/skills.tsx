@@ -7,14 +7,14 @@ export function Skills() {
       <div className="chapter-inner">
         <div className="skills-copy">
           <ScrollReveal>
-            <p className="eyebrow">03 / THE TOOLKIT</p>
+            <p className="eyebrow">03 / PORTFOLIO STACK</p>
             <h2 className="section-title">
-              Different tools.
+              Built with
               <br />
-              <span className="text-dim">Shared curiosity.</span>
+              <span className="text-dim">curiosity.</span>
             </h2>
             <p className="section-intro">
-              The languages, frameworks, and tools behind the work.
+              Technologies used to build this portfolio.
             </p>
           </ScrollReveal>
           <div className="skill-groups">

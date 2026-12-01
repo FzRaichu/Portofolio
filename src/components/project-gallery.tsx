@@ -95,7 +95,9 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
       <div className="gallery-topline">
         <span className="micro-label">THE PROJECT ARCHIVE</span>
         <span className="gallery-hint">
-          Swipe or drag to explore · select to open
+          {projects.length > 1
+            ? "Swipe or drag to explore · select to open"
+            : "Select the preview to read the project story"}
         </span>
       </div>
       <div
@@ -175,7 +177,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
               <div className="gallery-image">
                 <ProjectThumbnail project={project} />
                 <span className="gallery-image-label">
-                  {project.slug.startsWith("project-")
+                  {project.sample
                     ? "SAMPLE PREVIEW"
                     : "SELECTED WORK"}
                 </span>

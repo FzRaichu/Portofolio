@@ -1,6 +1,6 @@
 # Portfolio checkpoint
 
-Updated: 5 October 2026.
+Updated: 1 December 2026.
 
 ## Completed: Day 1
 
@@ -53,13 +53,15 @@ The implementation and checkpoint are pushed to `origin/codex/day-01-layout`. PR
 - No real contact message was sent. Storage/email regression tests use mocks. Actual device reduced-motion settings, forced GPU loss, and physical phone performance were not separately emulated; these paths are implemented and still belong in Day 7's device verification.
 - Reviewed staged files and ran `git diff --cached --check`; no credentials, environment files, or private content were staged.
 
-## Known limits and remaining work
+## Day 2: personal content and CI
 
-- Projects and skills remain clearly labeled starter content. Day 2 replaces these with the real portfolio repository and verified stack. Sample detection currently uses the existing `project-` slug prefix; revise this when introducing real records.
-- Redis is not configured locally. The build correctly warns that content defaults are served and editor saves will not persist. Database setup/migration and live contact storage belong to Day 3.
-- The installed R3F/Three combination emits a `THREE.Clock` deprecation warning. Rendering and production build work; no dependency upgrade was made in this layout session.
-- Supabase, Vercel, DNS, `/studio`, friend access, gift cards, and complete CRUD remain pending under Days 3–7. No deployment or domain change was performed.
+Branch: `codex/day-02-content`, based on `codex/day-01-layout` while the Day 1 pull request remains unmerged.
 
-## Next action: Day 2 with Sol High
+- Replaced the three generic public projects with the real in-development Ferciano Portfolio repository and an original illustrated preview. The gallery remains functional with one project; future projects can be added to the public seed without changing the gallery.
+- Changed Skills to Portfolio stack, limited to technologies verified in this repository. Added the confirmed GitHub profile and removed the false CS-student terminal line.
+- Added GitHub Actions CI on Node 22 for `npm ci`, lint, typecheck, tests, and build. It needs no production secrets.- Local verification: lint, typecheck, 13 tests, and the production build passed on 1 December 2026. CI has not run on GitHub yet; live browser and device checks remain to be done before merge.
+- Remaining: merge/review Day 1 and this dependent branch; supply additional real projects and confirm personal skill claims. Supabase, Vercel/domain, studio, and friend gifts belong to Days 3–7. Redis is unconfigured locally, so edits are not durable yet.
 
-Review the Day 1 feature branch against `main`, then follow `docs/GIT_WORKFLOW.md` to merge the finished work before starting `codex/day-02-content`. Run the Day 2 prompt in `docs/DAILY_PROMPTS.md`: personalize remaining data, feature the actual Ferciano Portfolio repository, present verified technologies as the portfolio stack, remove generic sample records from public content, and add GitHub CI. Keep the current visual foundation and motion safeguards.
+## Next action: Day 3
+
+After the Day 1 and Day 2 branches are reviewed and merged, configure Supabase and Vercel preview, verify owner-route protections, and connect `ferciano.dev` only after the preview is sound. See `docs/DEVELOPMENT_PLAN.md`.

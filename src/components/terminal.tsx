@@ -11,7 +11,7 @@ const HELP = [
   "available commands:",
   "  help        show this list",
   "  about       who am I",
-  "  skills      what I work with",
+  "  stack       technologies used on this site",
   "  projects    what I've built",
   "  contact     how to reach me",
   "  sudo        try it",
@@ -25,14 +25,14 @@ function runCommand(raw: string, content: SiteContent): string[] {
   if (cmd === "help") return HELP;
   if (cmd === "about")
     return [`${content.name} — ${content.role}`, content.tagline];
-  if (cmd === "skills")
+  if (cmd === "stack" || cmd === "skills")
     return skills.map((g) => `${g.category}: ${g.items.join(", ")}`);
   if (cmd === "projects")
     return projects.map((p) => `${p.title} — ${p.summary}`);
   if (cmd === "contact") return [`email: ${content.email}`];
   if (cmd.startsWith("sudo"))
     return ["nice try. permission denied (you're not root here either)."];
-  if (cmd === "whoami") return ["a curious CS student, apparently"];
+  if (cmd === "whoami") return [`${content.name} — ${content.role}`];
   return [`command not found: ${cmd} — type "help" to see what works`];
 }
 

@@ -11,26 +11,18 @@ export const profile = {
   ],
   email: "ferciano6@gmail.com",
   socials: {
-    github: "",
+    github: "https://github.com/FzRaichu",
     linkedin: "https://www.linkedin.com/in/ferciano-wirawan/",
     instagram: "https://www.instagram.com/fercianow/",
   },
   resumeUrl: "",
 };
 
+// Technologies verified in this repository; this is not a proficiency claim.
 export const skills = [
-  {
-    category: "Languages",
-    items: ["TypeScript", "Python", "Java", "C++", "SQL"],
-  },
-  {
-    category: "Frameworks & Libraries",
-    items: ["React", "Next.js", "Node.js", "TensorFlow", "Tailwind CSS"],
-  },
-  {
-    category: "Tools & Platforms",
-    items: ["Git", "Docker", "PostgreSQL", "AWS", "Linux"],
-  },
+  { category: "Language", items: ["TypeScript"] },
+  { category: "Interface", items: ["React", "Next.js", "Tailwind CSS"] },
+  { category: "Motion & 3D", items: ["Three.js", "React Three Fiber", "Motion"] },
 ];
 
 export type Project = {
@@ -45,63 +37,27 @@ export type Project = {
   github?: string;
   live?: string;
   featured?: boolean;
+  sample?: boolean;
   thumbnail?: { src: string; alt: string };
 };
 
+// Safe public seed for the planned persistent content layer.
 export const projects: Project[] = [
   {
-    slug: "project-one",
-    thumbnail: {
-      src: "/projects/sample-web.svg",
-      alt: "Sample editorial website concept with copper typography and an orbital illustration",
-    },
-    title: "Project One",
-    summary: "A short one-line hook describing what this project does.",
-    description:
-      "A longer description of the project — what it is, who it's for, and what makes it interesting.",
-    problem: "Describe the problem you set out to solve and why it mattered.",
-    approach:
-      "Describe your technical approach, key decisions, and any interesting challenges you solved.",
-    learnings: "What you learned building this — technically or otherwise.",
-    tags: ["Next.js", "TypeScript", "PostgreSQL"],
-    github: "https://github.com/yourusername/project-one",
-    live: "https://project-one.example.com",
+    slug: "ferciano-portfolio",
+    title: "Ferciano Portfolio",
+    summary: "An evolving portfolio built as a space-themed journey through my work.",
+    description: "This in-development portfolio brings my introduction, toolkit, projects, and contact into one responsive space experience. It uses a continuous Three.js scene and a project gallery.",
+    problem: "Give visitors a clear way to discover who I am, what I build, and how to reach me.",
+    approach: "Built with Next.js, React, TypeScript, Tailwind CSS, Three.js, React Three Fiber, and Motion. The site includes native scrolling, responsive navigation, and reduced-motion support.",
+    learnings: "The project is still in progress. Building a continuous scene alongside readable, accessible content has shaped the interaction design.",
+    tags: ["Next.js", "TypeScript", "Three.js", "React"],
+    github: "https://github.com/FzRaichu/Portofolio",
     featured: true,
-  },
-  {
-    slug: "project-two",
     thumbnail: {
-      src: "/projects/sample-data.svg",
-      alt: "Sample analytics interface concept with a chart and data summary cards",
+      src: "/projects/ferciano-portfolio.svg",
+      alt: "Illustrated preview of Ferciano Portfolio with its warm space theme and project gallery",
     },
-    title: "Project Two",
-    summary: "A short one-line hook describing what this project does.",
-    description:
-      "A longer description of the project — what it is, who it's for, and what makes it interesting.",
-    problem: "Describe the problem you set out to solve and why it mattered.",
-    approach:
-      "Describe your technical approach, key decisions, and any interesting challenges you solved.",
-    learnings: "What you learned building this — technically or otherwise.",
-    tags: ["Python", "Machine Learning", "Flask"],
-    github: "https://github.com/yourusername/project-two",
-    featured: true,
-  },
-  {
-    slug: "project-three",
-    thumbnail: {
-      src: "/projects/sample-workspace.svg",
-      alt: "Sample workspace interface concept with a board of task cards",
-    },
-    title: "Project Three",
-    summary: "A short one-line hook describing what this project does.",
-    description:
-      "A longer description of the project — what it is, who it's for, and what makes it interesting.",
-    problem: "Describe the problem you set out to solve and why it mattered.",
-    approach:
-      "Describe your technical approach, key decisions, and any interesting challenges you solved.",
-    learnings: "What you learned building this — technically or otherwise.",
-    tags: ["React", "Express", "MongoDB"],
-    github: "https://github.com/yourusername/project-three",
   },
 ];
 
@@ -115,4 +71,4 @@ export const nowPlaying = {
   artist: "",
 };
 
-export const githubUsername = "yourusername";
+export const githubUsername = "FzRaichu";

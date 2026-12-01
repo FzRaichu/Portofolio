@@ -30,7 +30,7 @@ export function ProjectDialog({
   onNavigate: (index: number) => void;
   finalFocus: RefObject<HTMLButtonElement | null>;
 }) {
-  const sample = project.slug.startsWith("project-");
+  const sample = project.sample === true;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
