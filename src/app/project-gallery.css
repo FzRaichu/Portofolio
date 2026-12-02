@@ -20,7 +20,7 @@
   padding: 12px 0;
 }
 .gallery-track {
-  --slide-width: min(64cqw, 640px);
+  --slide-width: min(52cqw, 530px);
   position: relative;
   display: flex;
   gap: 28px;
@@ -54,17 +54,18 @@
   text-align: left;
   user-select: none;
   transform:
-    translateY(var(--gallery-drop, 42px))
-    rotateZ(var(--gallery-roll, 7deg))
-    rotateY(var(--gallery-yaw, -8deg))
-    scale(var(--gallery-scale, 0.88));
+    translateY(calc(var(--gallery-drop, 54px) + var(--gallery-hover-lift, 0px)))
+    rotateZ(var(--gallery-roll, 1.5deg))
+    rotateY(var(--gallery-yaw, -2deg))
+    scale(var(--gallery-scale, 0.78));
   transform-origin: center;
-  opacity: var(--gallery-opacity, 0.58);
+  opacity: var(--gallery-opacity, 0.62);
   transition:
     transform 0.12s linear,
     opacity 0.12s linear;
 }
 .gallery-card:hover {
+  --gallery-hover-lift: -14px;
   opacity: 1;
 }
 .gallery-card .gallery-image {
@@ -77,12 +78,9 @@
 }
 @media (hover: hover) {
   .gallery-card:hover .gallery-image {
-    animation-play-state: paused;
-    transform: translateY(-8px) rotateY(-7deg) rotateX(3deg);
-    box-shadow: 14px 30px 56px -30px #000b, -6px 0 0 -3px var(--space-accent);
-  }
-  .gallery-slide:nth-child(even) .gallery-card:hover .gallery-image {
-    transform: translateY(-8px) rotateY(7deg) rotateX(3deg);
+    animation: none;
+    transform: translateY(-3px);
+    box-shadow: 0 32px 60px -30px #000b, 0 0 0 1px var(--space-accent);
   }
 }
 @keyframes gallery-drift {
@@ -90,6 +88,8 @@
   50% { transform: translateY(-5px) rotateX(1.2deg); }
 }
 .gallery-card:focus-visible {
+  --gallery-hover-lift: -14px;
+  opacity: 1;
   outline-offset: 7px;
   border-radius: 10px;
 }
@@ -385,7 +385,7 @@
 }
 @media (max-width: 767px) {
   .gallery-track {
-    --slide-width: 88cqw;
+    --slide-width: 78cqw;
     gap: 10px;
     padding-top: 22px;
   }

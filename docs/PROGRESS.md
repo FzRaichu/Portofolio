@@ -131,6 +131,12 @@ Branch: `codex/day-02-content`, based on `codex/day-01-layout` while the Day 1 p
 - Kept the infinite loop by shifting the track between matching duplicate positions at the seam. Manual navigation preserves fractional scroll position when it reaches an end copy.
 - Verified a paused position 118px from the nearest card center stayed unchanged, drag release did not recenter it, and the desktop and 390px mobile layouts had no horizontal page overflow. Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026.
 
+### Day 2 follow-up: gallery proportions and hover
+
+- Reduced the desktop card width from 640px to 530px and mobile width from 88% to 78% of the gallery. Cards now scale from 78% at the sides to full size at the center and sit lower toward either edge.
+- Reduced side rotation to 1.5 degrees of roll and 2 degrees of yaw. Hover or keyboard focus lifts the current card 14px with a subtle border and shadow, while keeping the no-snap position.
+- Verified the desktop composition, hover lift, and 390px mobile layout without horizontal overflow. Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026.
+
 ## Next action: Day 3
 
 After the Day 1 and Day 2 branches are reviewed and merged, configure Supabase and Vercel preview, verify owner-route protections, and connect `ferciano.dev` only after the preview is sound. See `docs/DEVELOPMENT_PLAN.md`.

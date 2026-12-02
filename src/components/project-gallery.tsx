@@ -18,11 +18,11 @@ function paintSlideAngles(container: HTMLDivElement) {
     const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
     const distance = Math.max(-1, Math.min(1, (slideCenter - center) / step));
     const depth = Math.abs(distance);
-    slide.style.setProperty("--gallery-drop", `${(42 * depth).toFixed(1)}px`);
-    slide.style.setProperty("--gallery-roll", `${(7 * distance).toFixed(2)}deg`);
-    slide.style.setProperty("--gallery-yaw", `${(-8 * distance).toFixed(2)}deg`);
-    slide.style.setProperty("--gallery-scale", (1 - 0.12 * depth).toFixed(3));
-    slide.style.setProperty("--gallery-opacity", (1 - 0.42 * depth).toFixed(3));
+    slide.style.setProperty("--gallery-drop", `${(54 * depth).toFixed(1)}px`);
+    slide.style.setProperty("--gallery-roll", `${(1.5 * distance).toFixed(2)}deg`);
+    slide.style.setProperty("--gallery-yaw", `${(-2 * distance).toFixed(2)}deg`);
+    slide.style.setProperty("--gallery-scale", (1 - 0.22 * depth).toFixed(3));
+    slide.style.setProperty("--gallery-opacity", (1 - 0.38 * depth).toFixed(3));
   }
 }
 
