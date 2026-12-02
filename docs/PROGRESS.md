@@ -124,6 +124,13 @@ Branch: `codex/day-02-content`, based on `codex/day-01-layout` while the Day 1 p
 - Limited hover pausing to the gallery track. Dragging pauses temporarily; clicking a card, navigation arrow, or the dedicated Pause control keeps the carousel stopped until Play is selected. Global reduced-motion settings still stop automatic movement.
 - Measured the track moving about 154px over 1.2 seconds in the browser, observed it wrap beyond card 4, and confirmed Pause holds its position. Checked the 390px mobile layout without horizontal overflow. Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026.
 
+### Day 2 follow-up: free pause and angled transitions
+
+- Removed horizontal scroll snapping and the drag-release recentering. Hover and Pause now hold the track at its exact position, including between two cards.
+- Made each card's drop, roll, yaw, scale, and opacity respond continuously to its distance from the gallery center. Outgoing cards tilt down-left and incoming cards rise from down-right.
+- Kept the infinite loop by shifting the track between matching duplicate positions at the seam. Manual navigation preserves fractional scroll position when it reaches an end copy.
+- Verified a paused position 118px from the nearest card center stayed unchanged, drag release did not recenter it, and the desktop and 390px mobile layouts had no horizontal page overflow. Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026.
+
 ## Next action: Day 3
 
 After the Day 1 and Day 2 branches are reviewed and merged, configure Supabase and Vercel preview, verify owner-route protections, and connect `ferciano.dev` only after the preview is sound. See `docs/DEVELOPMENT_PLAN.md`.

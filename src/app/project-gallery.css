@@ -26,7 +26,6 @@
   gap: 28px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
   scrollbar-width: none;
   padding: 35px calc((100% - var(--slide-width)) / 2) 24px;
   cursor: grab;
@@ -35,12 +34,8 @@
 .gallery-track::-webkit-scrollbar {
   display: none;
 }
-.gallery-track[data-autoplay="true"] {
-  scroll-snap-type: none;
-}
 .gallery-track[data-dragging="true"] {
   cursor: grabbing;
-  scroll-snap-type: none;
 }
 .gallery-track[data-dragging="true"] * {
   cursor: grabbing;
@@ -48,7 +43,6 @@
 .gallery-slide {
   flex: 0 0 var(--slide-width);
   min-width: 0;
-  scroll-snap-align: center;
   perspective: 1100px;
 }
 .project-gallery {
@@ -59,19 +53,16 @@
   width: 100%;
   text-align: left;
   user-select: none;
-  transform: scale(0.88) rotateY(-13deg);
+  transform:
+    translateY(var(--gallery-drop, 42px))
+    rotateZ(var(--gallery-roll, 7deg))
+    rotateY(var(--gallery-yaw, -8deg))
+    scale(var(--gallery-scale, 0.88));
   transform-origin: center;
-  opacity: 0.58;
+  opacity: var(--gallery-opacity, 0.58);
   transition:
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.5s;
-}
-.gallery-slide[data-position="left"] .gallery-card {
-  transform: scale(0.88) rotateY(13deg);
-}
-.gallery-slide[data-position="center"] .gallery-card {
-  transform: scale(1) rotateY(0);
-  opacity: 1;
+    transform 0.12s linear,
+    opacity 0.12s linear;
 }
 .gallery-card:hover {
   opacity: 1;

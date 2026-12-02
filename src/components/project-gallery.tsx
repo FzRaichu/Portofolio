@@ -7,6 +7,25 @@ import { ProjectDialog } from "@/components/project-dialog";
 import { useMotionSetting, usePageVisible } from "@/lib/browser-state";
 import type { Project } from "@/lib/data";
 
+function paintSlideAngles(container: HTMLDivElement) {
+  const center = container.scrollLeft + container.clientWidth / 2;
+  const slides = Array.from(container.children) as HTMLElement[];
+  const step = slides.length > 1
+    ? slides[1].offsetLeft - slides[0].offsetLeft
+    : container.clientWidth;
+
+  for (const slide of slides) {
+    const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+    const distance = Math.max(-1, Math.min(1, (slideCenter - center) / step));
+    const depth = Math.abs(distance);
+    slide.style.setProperty("--gallery-drop", `${(42 * depth).toFixed(1)}px`);
+    slide.style.setProperty("--gallery-roll", `${(7 * distance).toFixed(2)}deg`);
+    slide.style.setProperty("--gallery-yaw", `${(-8 * distance).toFixed(2)}deg`);
+    slide.style.setProperty("--gallery-scale", (1 - 0.12 * depth).toFixed(3));
+    slide.style.setProperty("--gallery-opacity", (1 - 0.42 * depth).toFixed(3));
+  }
+}
+
 export function ProjectGallery({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState(0);
   const [selected, setSelected] = useState(0);
@@ -15,7 +34,6 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
   const opener = useRef<HTMLButtonElement | null>(null);
   const activeRef = useRef(0);
   const physicalRef = useRef(1);
-  const [physical, setPhysical] = useState(1);
   const drag = useRef({ start: 0, left: 0, down: false, moved: false });
   const [visible, setVisible] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -38,7 +56,6 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
     const slide = container?.children[next] as HTMLElement | undefined;
     if (!container || !slide) return;
     physicalRef.current = next;
-    setPhysical(next);
     container.scrollTo({
       left: slide.offsetLeft - (container.clientWidth - slide.offsetWidth) / 2,
       behavior: paused || instant ? "instant" : "smooth",
@@ -66,12 +83,14 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
     const observer = new ResizeObserver(() => {
       const slide = container.children[physicalRef.current] as
         HTMLElement | undefined;
-      if (slide)
+      if (slide) {
         container.scrollTo({
           left:
             slide.offsetLeft - (container.clientWidth - slide.offsetWidth) / 2,
           behavior: "instant",
         });
+        paintSlideAngles(container);
+      }
     });
     observer.observe(container);
     return () => observer.disconnect();
@@ -100,8 +119,10 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
         const clone = container.children[projects.length + 1] as HTMLElement;
         const firstCenter = first.offsetLeft - (container.clientWidth - first.offsetWidth) / 2;
         const cloneCenter = clone.offsetLeft - (container.clientWidth - clone.offsetWidth) / 2;
+        const step = clone.offsetLeft - (container.children[projects.length] as HTMLElement).offsetLeft;
+        const seam = cloneCenter - step / 2;
         let next = container.scrollLeft + Math.min(now - previous, 64) * 0.12;
-        if (next >= cloneCenter) next -= cloneCenter - firstCenter;
+        if (next >= seam) next -= cloneCenter - firstCenter;
         container.scrollLeft = next;
       }
       previous = now;
@@ -126,7 +147,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
       }
     });
     physicalRef.current = nearest;
-    setPhysical(nearest);
+    paintSlideAngles(container);
     const logical = looping
       ? (nearest - 1 + projects.length) % projects.length
       : nearest;
@@ -136,8 +157,13 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
 
   function finishScroll() {
     if (!looping) return;
-    if (physicalRef.current === 0) scrollToPhysical(projects.length, true);
-    if (physicalRef.current === projects.length + 1) scrollToPhysical(1, true);
+    const container = track.current;
+    if (!container) return;
+    const first = container.children[1] as HTMLElement;
+    const clone = container.children[projects.length + 1] as HTMLElement;
+    const span = clone.offsetLeft - first.offsetLeft;
+    if (physicalRef.current === 0) container.scrollLeft += span;
+    if (physicalRef.current === projects.length + 1) container.scrollLeft -= span;
   }
 
   return (
@@ -218,7 +244,6 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
           delete event.currentTarget.dataset.dragging;
           if (event.currentTarget.hasPointerCapture(event.pointerId))
             event.currentTarget.releasePointerCapture(event.pointerId);
-          if (drag.current.moved) scrollToPhysical(physicalRef.current);
         }}
         onPointerCancel={(event) => {
           setDragging(false);
@@ -244,9 +269,6 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
             aria-label={`${index + 1} of ${projects.length}: ${project.title}`}
             aria-hidden={clone}
             inert={clone}
-            data-position={
-              slideIndex === physical ? "center" : slideIndex < physical ? "left" : "right"
-            }
           >
             {(() => {
               const content = (
