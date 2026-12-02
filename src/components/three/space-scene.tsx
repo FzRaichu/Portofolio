@@ -112,9 +112,9 @@ export function SpaceScene({
         0,
       );
       sculpture.current.rotation.set(
-        pose.rx + Math.sin(time.current * 0.1) * 0.08,
-        pose.ry + time.current * 0.055,
-        pose.rz,
+        pose.rx + time.current * 0.07 + Math.sin(time.current * 0.24) * 0.16,
+        pose.ry + time.current * 0.18,
+        pose.rz + time.current * 0.035,
       );
       sculpture.current.scale.setScalar(pose.scale * (compact ? 0.73 : 1));
     }

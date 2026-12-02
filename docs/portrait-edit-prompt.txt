@@ -1,0 +1,6 @@
+Tool: built-in Imagegen
+Use case: background-extraction.
+Edit target: the provided photograph of the man in a white shirt, gold tie and black watch with crossed arms.
+Remove ONLY the pale studio background and produce a clean genuine transparent-alpha PNG cutout. Crop to a vertical waist-up portrait, from slightly above the complete hair to the waist, keeping the full crossed arms, hands, shoulders, watch and upper tie inside the crop; no legs. Tight framing with a small transparent margin around hair and shoulders.
+Preserve the EXACT original real person's face, expression, facial features, skin texture, hair strands, body proportions, pose, hands, clothing, colors and photographic lighting; do not beautify, redraw, retouch or change identity. This asset will be composited over a charcoal-to-gray portfolio hero. No new background, no text, no shadow, no outline, no checkerboard baked into image. Clean fine hair edges, preserve white shirt instead of removing it.
+Output: public/images/ferciano-portrait.png

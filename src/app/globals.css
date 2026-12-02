@@ -5,6 +5,7 @@
 @import "./chapter-motion.css";
 @import "./project-gallery.css";
 @import "./code-screen.css";
+@import "./home-studio.css";
 
 @custom-variant dark (&:is(.dark *));
 

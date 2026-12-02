@@ -20,7 +20,7 @@ export function progressAtScroll(scroll: number, starts: readonly number[]) {
 }
 
 const STOPS = [
-  { x: 2.5, y: 0.15, z: 8.4, scale: 1, rx: 0.35, ry: 0, rz: -0.25, energy: 1 },
+  { x: 2.5, y: 0.15, z: 8.4, scale: 0.64, rx: 0.35, ry: 0, rz: -0.25, energy: 1 },
   {
     x: -2.8,
     y: 0.1,

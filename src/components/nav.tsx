@@ -15,6 +15,7 @@ import {
 import { useSectionNav, type SectionId } from "@/lib/section-nav";
 import { useEditMode } from "@/lib/edit-mode";
 import { ACCESS_EVENT } from "@/components/landing-gate";
+import { useMotionSetting } from "@/lib/browser-state";
 
 const LINKS: { label: string; id: SectionId }[] = [
   { label: "About", id: "about" },
@@ -24,6 +25,7 @@ const LINKS: { label: string; id: SectionId }[] = [
 ];
 export function Nav() {
   const { activeId, goToId } = useSectionNav();
+  const { paused } = useMotionSetting();
   const [menuOpen, setMenuOpen] = useState(false);
   const afterMenu = useRef<SectionId | "access" | null>(null);
   const handoffFrame = useRef(0);
@@ -55,7 +57,7 @@ export function Nav() {
     } else window.dispatchEvent(new Event(ACCESS_EVENT));
   };
   return (
-    <header className="site-header">
+    <header className="site-header" data-home={pathname === "/" && activeId === "home" ? "true" : undefined}>
       <nav className="site-nav" aria-label="Main navigation">
         <Link
           href="/#home"
@@ -73,7 +75,19 @@ export function Nav() {
           {LINKS.map((link) => (
             <li key={link.id}>
               <Link
+                className="magnetic-nav-link"
                 href={"/#" + link.id}
+                onPointerMove={(event) => {
+                  if (paused || event.pointerType !== "mouse") return;
+                  // Measure the stationary list item so the moving label never feeds back into its bounds.
+                  const bounds = event.currentTarget.parentElement!.getBoundingClientRect();
+                  event.currentTarget.style.setProperty("--magnet-x", `${(event.clientX - bounds.left - bounds.width / 2) * 0.24}px`);
+                  event.currentTarget.style.setProperty("--magnet-y", `${(event.clientY - bounds.top - bounds.height / 2) * 0.3}px`);
+                }}
+                onPointerLeave={(event) => {
+                  event.currentTarget.style.setProperty("--magnet-x", "0px");
+                  event.currentTarget.style.setProperty("--magnet-y", "0px");
+                }}
                 onClick={(event) => navigate(event, link.id)}
                 aria-current={
                   pathname === "/" && activeId === link.id
@@ -81,7 +95,7 @@ export function Nav() {
                     : undefined
                 }
               >
-                {link.label}
+                <span>{link.label}</span>
               </Link>
             </li>
           ))}

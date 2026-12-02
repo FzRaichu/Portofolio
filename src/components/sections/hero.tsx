@@ -1,81 +1,50 @@
 "use client";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+
+import Image from "next/image";
+import { ArrowDown, ArrowUpRight, Globe2 } from "lucide-react";
 import { EditableLinks } from "@/components/editable-links";
 import { EditableText } from "@/components/editable-text";
 import { useEditMode } from "@/lib/edit-mode";
 import { useSectionNav } from "@/lib/section-nav";
-import { useVisitor } from "@/lib/visitor";
+import { useMotionSetting } from "@/lib/browser-state";
 
 export function Hero() {
   const { goToId } = useSectionNav();
-  const { content } = useEditMode();
-  const { visitorName } = useVisitor();
+  const { content, isEditing } = useEditMode();
+  const { paused } = useMotionSetting();
+
   return (
-    <section id="home" data-chapter className="chapter hero-chapter">
-      <div className="chapter-inner hero-inner">
-        <div className="hero-copy">
-          <p className="eyebrow">
-            <span className="tiny-cross" /> A PERSONAL CORNER OF THE INTERNET
-          </p>
-          <p className="hero-greeting">
-            {visitorName ? "Welcome, " + visitorName + ". I'm" : "Hello, I'm"}
-          </p>
-          <EditableText field="name" as="h1" className="hero-name" />
-          <div className="hero-role">
-            <span className="status-dot" />
-            <EditableText field="role" />
-          </div>
-          <EditableText field="tagline" as="p" className="hero-tagline" />
-          <div className="hero-actions">
-            <button
-              type="button"
-              className="action-primary"
-              onClick={() => goToId("projects")}
-            >
-              Explore my work <ArrowUpRight size={17} />
-            </button>
-            <button
-              type="button"
-              className="action-text"
-              onClick={() => goToId("contact")}
-            >
-              Let&apos;s talk <span>↗</span>
-            </button>
-          </div>
-          <EditableLinks />
-          {content.resumeUrl && (
-            <a
-              className="text-link"
-              href={content.resumeUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              View resume ↗
-            </a>
-          )}
+    <section id="home" data-chapter className="chapter studio-hero" onPointerMove={(event) => {
+      if (paused || event.pointerType === "touch") return;
+      const bounds = event.currentTarget.getBoundingClientRect();
+      event.currentTarget.style.setProperty("--portrait-x", `${(event.clientX / bounds.width - 0.5) * 14}px`);
+      event.currentTarget.style.setProperty("--portrait-y", `${((event.clientY - bounds.top) / bounds.height - 0.5) * 8}px`);
+    }} onPointerLeave={(event) => {
+      event.currentTarget.style.setProperty("--portrait-x", "0px");
+      event.currentTarget.style.setProperty("--portrait-y", "0px");
+    }}>
+      <div className="chapter-inner studio-inner">
+        <p className="studio-intro">A personal corner of the internet <span>— 01</span></p>
+        <div className="studio-portrait">
+          <Image src="/images/ferciano-portrait.png" alt="Ferciano Wirawan, wearing a white shirt and gold tie with his arms crossed" fill sizes="(max-width: 767px) 105vw, 52vw" preload className="studio-portrait-image" />
         </div>
-        <div className="hero-art-caption" aria-hidden="true">
-          <span className="caption-line" />
-          <span>
-            FORM / 001
-            <br />
-            <b>An idea in motion.</b>
-          </span>
+        <div className="studio-location">
+          <Globe2 size={23} strokeWidth={1.2} aria-hidden="true" />
+          <span>Based in<br /><b>{content.location}</b></span>
         </div>
-        <div className="hero-bottom">
-          <div>
-            <span className="micro-label">BASED IN</span>
-            <p>{content.location}</p>
-          </div>
-          <button
-            type="button"
-            className="scroll-invitation"
-            onClick={() => goToId("about")}
-          >
-            <span>SCROLL TO EXPLORE</span>
-            <ArrowDown size={16} />
+        <div className="studio-name-wrap">
+          <EditableText field="name" as="h1" className="studio-name" />
+        </div>
+        <div className="studio-footer">
+          <button type="button" className="studio-work-link" onClick={() => goToId("projects")}>
+            Explore my work <ArrowUpRight size={17} aria-hidden="true" />
           </button>
+          <div className="studio-footer-links">
+            {content.resumeUrl && <a href={content.resumeUrl} target="_blank" rel="noreferrer">Resume <ArrowUpRight size={14} aria-hidden="true" /></a>}
+            <button type="button" onClick={() => goToId("about")}>A little more about me <ArrowDown size={15} aria-hidden="true" /></button>
+          </div>
         </div>
+        {isEditing && <div className="studio-edit-panel"><EditableLinks /></div>}
       </div>
     </section>
   );
