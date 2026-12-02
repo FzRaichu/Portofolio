@@ -1,14 +1,33 @@
 # Deployment preparation
 
-Updated: 2 December 2026. This is an infrastructure handoff, not a deployment record.
+Updated: 2 December 2026. Includes the first production deployment and domain verification.
 
 ## Current checkpoint
 
 - Supabase project: `ferciano-portfolio` in Singapore (`ap-southeast-1`), project ref `iuwkqlmkmvuhmlvadmkb`.
 - Hosted migration `20261201191624_create_code_routes_and_gift_pages` has been applied. Its schema is recorded in [`supabase/migrations/20261201191624_create_code_routes_and_gift_pages.sql`](../supabase/migrations/20261201191624_create_code_routes_and_gift_pages.sql). Do not apply that migration a second time to the existing hosted project.
 - `code_routes` supports `owner`, `hyperlink`, and `gift`; only one owner row can exist. `gift_pages` holds a greeting and a PIN hash for a gift route. Both tables have RLS enabled and expose no `anon`/`authenticated` table permissions or access policies. The requested active hyperlink record was inserted and verified on 2 December 2026; gift pages remain unimplemented. Supabase's earlier security issue check returned no warnings.
-- The feature branch connects code entry to a server-only Supabase lookup and HTTPS redirect. It is not deployed. Optional Upstash Redis still serves editable content/inbox and the existing owner authentication remains separate. Owner/gift route types fail safely with a not-ready message; a code never grants an owner session.
-- Vercel project `ferciano-portfolio` (`prj_qAsVAqAKg8OBHrP84sMOD5dPbBqX`) now exists in team `FzRaichu` with the Next.js framework and Node.js 22. It is not connected to Git and has no deployment or attached domain. `ferciano.dev` still points to its existing Name.com DNS destination.
+- Code entry is deployed with a server-only Supabase lookup and HTTPS redirect. Optional Upstash Redis still serves editable content/inbox and the existing owner authentication remains separate. Owner/gift route types fail safely with a not-ready message; a code never grants an owner session.
+- Vercel project `ferciano-portfolio` (`prj_qAsVAqAKg8OBHrP84sMOD5dPbBqX`) belongs to team `FzRaichu` (`team_mWMw0JV57qrUNTXfhcpwbcl4`), using Next.js and Node.js 22. Deployment `dpl_EcPvxwZiMZqYnpAtRJtAL8YsURns` is READY in Production, in Singapore (`sin1`), from exact GitHub commit `5f294e1a1b8ae95671add9c3e8564ed043b3adf5` on `codex/code-hyperlink`.
+- The public site is [ferciano.dev](https://ferciano.dev). `http://ferciano.dev` and `https://www.ferciano.dev` redirect with 308 to the HTTPS apex. The Vercel alias [ferciano-portfolio.vercel.app](https://ferciano-portfolio.vercel.app) also serves this deployment.
+- Deployment was created directly from the reviewed commit, without persistent Git automation. `main` remains the older baseline; do not deploy it until the dependent branches are reviewed and merged. Vercel's Git deployment context confirms no linked projects. Future pushes do not automatically publish.
+- The owner explicitly approved copying `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SESSION_SECRET`, and `AUTH_PASSWORD_HASH_B64` from local configuration to this project's Preview and Production environments. Secrets are stored as sensitive; no values were printed or committed. Redis and Resend remain unconfigured: throttling is per process, editor/inbox persistence is unavailable, and the contact form falls back to a direct-email message instead of reporting successful delivery.
+
+## Verified production behavior
+
+- The remote build completed successfully in Vercel. Its returned target was Production; the public Vercel alias was tested before the domain DNS cutover. The immutable deployment URL is `https://ferciano-portfolio-5ah1r3q5d-fz-raichu.vercel.app` and remains subject to existing deployment protection.
+- Automated Chrome tests on both the Vercel alias and `ferciano.dev` at 1440×1000 and 390×844 verified Enter, lowercase button submission, the real hosted Supabase lookup, expected hyperlink navigation, unknown-code denial, Skip, a live Three.js WebGL context, no context loss, no horizontal overflow, and no page errors. Only the destination wheel document was intercepted; the deployed lookup and database were real.
+- `GET /api/messages` returned 401 without a session; `/inbox` returned 404 without a session on the deployed site. Runtime error/fatal log query returned no matching entries during verification. Owner login with a real password and contact delivery were not tested.
+- Name.com remains the authoritative DNS provider. Its record list was empty before custom records were added; no existing user records were removed. Both Vercel domain ownership challenges are verified, DNS configuration reports `misconfigured: false`, and normal TLS validation succeeded.
+
+| Type | Host | Value | TTL |
+| --- | --- | --- | --- |
+| A | apex (blank in Name.com) | `216.198.79.1` | 300 |
+| A | apex (blank in Name.com) | `64.29.17.1` | 300 |
+| CNAME | `www` | `68d0a7e2170e0f7a.vercel-dns-017.com` | 300 |
+| TXT | `_vercel` | Two project-provided ownership verification records, one per domain | 300 |
+
+These targets were returned for this project by Vercel. Reinspect the project before future DNS changes; do not reuse these as universal Vercel defaults.
 
 ## Integration contract for the website developer
 
@@ -27,13 +46,11 @@ Updated: 2 December 2026. This is an infrastructure handoff, not a deployment re
 4. Code lookup allows ten attempts per minute. Set the existing `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for an atomic shared limit across Vercel instances. Without Redis, the bounded in-memory fallback is per process and resets on restart. Vercel's trusted forwarded IP identifies visitors; other hosts share a bucket until a trusted proxy integration is added. Redis failure denies attempts rather than bypassing the limit.
 5. Lookup is uncached, normalizes uppercase, selects active/unexpired records, and validates only the stored URL as HTTPS without embedded credentials. Failures do not disclose private titles, types, destinations, or existence. Gift and owner route access remains unavailable here; existing credential/session checks are unchanged.
 
-For a Vercel preview, privately configure these same server variables for Preview and configure Redis for distributed throttling. Review the preview and live lookup before considering Production variables, production deployment, or DNS. This session does not connect Git, deploy, or modify domains.
+Preview and Production server variables are configured. For future changes, build and verify the intended commit before release; configure Redis for distributed throttling. Never weaken deployment protection merely to run a preview test.
 
-## Deployment checkpoints still ahead
+## Remaining operational checkpoints
 
-1. Finish and verify the public site and the chosen server integration locally; keep unfinished private flows inaccessible.
-2. Connect the existing Vercel project to the GitHub repository after confirming the intended production branch and reviewing the current web code. Check its preview build. Add required environment variables privately in Vercel for the correct environments. Never paste secret values into chat, Git, or screenshots.
-3. Confirm the production branch and owner authentication before the first production deployment. Then test the live public site, forms, redirects, and access denials.
-4. Attach `ferciano.dev` in Vercel, use the exact DNS records Vercel provides in Name.com, and verify apex, `www` redirect, and HTTPS after DNS propagation. Preserve unrelated DNS records.
-
-The Vercel project is a shell only. No Git connection, credentials, deployment, or DNS change has been made.
+1. Review and merge the dependent feature branches before selecting a permanent production branch and connecting Git automation. Until then, deploy only reviewed exact commits manually.
+2. Configure Redis privately for shared throttling, persistent edits, and inbox storage. Configure Redis or verified Resend delivery before expecting contact submissions to arrive; repeat delivery and owner-session tests after setup.
+3. Build future previews and staged production deployments with their correct environment variables, test the deployed flow, then release. Preserve existing deployment protection and DNS records.
+4. Keep owner/gift route flows inaccessible until their authentication, revocation, and authorization checks are implemented and tested.
