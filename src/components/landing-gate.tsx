@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { submitCode } from "@/app/actions/code";
 import { usePathname } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -204,13 +205,14 @@ export function LandingGate() {
   const [seen, setSeen] = useSessionValue(CODE_SCREEN_SEEN_KEY);
   const [requested, setRequested] = useState(false);
   const [code, setCode] = useState("");
-  const [message, setMessage] = useState("");
+  const [state, formAction, pending] = useActionState(submitCode, { message: "" });
+  const [edited, setEdited] = useState(true);
   const open = requested || (hydrated && pathname === "/" && seen !== "1");
 
   useEffect(() => {
     const show = () => {
       setCode("");
-      setMessage("");
+      setEdited(true);
       setRequested(true);
     };
     window.addEventListener(ACCESS_EVENT, show);
@@ -221,7 +223,7 @@ export function LandingGate() {
     setSeen("1");
     setRequested(false);
     setCode("");
-    setMessage("");
+    setEdited(true);
   };
 
   return (
@@ -246,18 +248,16 @@ export function LandingGate() {
           <DialogDescription className="code-screen-description">
             A little something, just for you.
           </DialogDescription>
-          <form className="code-screen-form" onSubmit={(event) => {
-            event.preventDefault();
-            // Code destinations will be connected when the access flow is ready.
-            setMessage("Code access is coming soon. You can explore the portfolio below.");
-          }}>
+          <form className="code-screen-form" action={formAction} onSubmit={() => setEdited(false)} aria-busy={pending}>
             <label htmlFor="code-screen-input" className="sr-only">Access code</label>
             <div className="code-screen-input-wrap">
               <input
                 id="code-screen-input"
+                name="code"
                 type="text"
                 value={code}
-                onChange={(event) => { setCode(event.target.value); setMessage(""); }}
+                onChange={(event) => { setCode(event.target.value); setEdited(true); }}
+                readOnly={pending}
                 maxLength={128}
                 placeholder="Enter your code"
                 autoComplete="off"
@@ -266,11 +266,11 @@ export function LandingGate() {
                 aria-describedby="code-screen-status"
                 required
               />
-              <button type="submit" className="code-screen-submit" aria-label="Continue with code" disabled={!code.trim()}>
+              <button type="submit" className="code-screen-submit" aria-label="Continue with code" disabled={pending || !code.trim()}>
                 <ArrowRight size={19} aria-hidden="true" />
               </button>
             </div>
-            <p id="code-screen-status" role="status" className="code-screen-status">{message}</p>
+            <p id="code-screen-status" role="status" className="code-screen-status">{pending ? "Checking code…" : !edited ? state.message : ""}</p>
           </form>
           <button type="button" className="code-screen-explore" onClick={close}>
             Skip to portfolio <ArrowRight size={14} aria-hidden="true" />

@@ -1,6 +1,6 @@
 # Portfolio checkpoint
 
-Updated: 1 December 2026.
+Updated: 2 December 2026.
 
 ## Completed: Day 1
 
@@ -146,6 +146,23 @@ Branch: `codex/day-04-studio`, based on the Day 2 branch while earlier branches 
 - Kept the existing owner session and editor behavior. Friend recognition, protected greeting pages, persistent access management, and the `/studio` dashboard remain for the planned backend sessions.
 - Browser checks covered the initial screen, owner-name transition, wrong-code feedback using a dummy value, unknown-name response, Explore, top-right reopening, and desktop/mobile layout without horizontal overflow. Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026.
 
+## Day 4 follow-up: server-side hyperlink codes
+
+Branch: `codex/code-hyperlink`, based on committed Code screen checkpoint `9016bfb` from `codex/day-04-studio`. The Code screen chat was idle and both UI files were clean before implementation. This preserves its interactive atmosphere and CSS rather than starting from the older `main` baseline.
+
+- Connected Enter and the arrow submit button to a Server Action. Codes are trimmed and uppercased; the server performs an uncached Supabase REST lookup for active, unexpired rows and rechecks expiration before redirecting. Only the stored, parsed HTTPS destination is accepted; browser-supplied destinations are ignored.
+- Unknown, inactive, and expired codes share a clear retry message without disclosing private route metadata. Configuration/network failures return temporary-unavailability feedback. Pending submissions disable repeat input. Owner/gift route types return a safe not-ready result and never create owner sessions; existing credential/session APIs are unchanged.
+- Added a ten-attempts-per-minute limit with atomic Redis counters when configured and a bounded per-process local fallback. Redis failure denies attempts. Deployment needs Redis for shared limits across instances; this is documented with the private local environment setup in `DEPLOYMENT_PREP.md` and blank names in `.env.example`.
+- Inserted and independently read back the requested active hyperlink record in the hosted database. The previously applied migration was not rerun; its existing local snapshot is now included for review. A database transaction confirmed that active/unexpired filtering excludes disposable inactive/expired records, then rolled back those fixtures.
+
+### Hyperlink verification
+
+- Lint, TypeScript, all **21 tests** (13 existing plus 8 access/security regressions), and `node node_modules/next/dist/bin/next build --webpack` passed. The default Turbopack build failed when the sandbox could not start its CSS child process; Webpack completed the production build. Existing unconfigured Redis content warning remains.
+- Automated Chrome checks at 1440×1000 and 390×844 verified Enter/button error feedback, safe missing-configuration feedback, Skip, reopening with cleared input/status, no horizontal overflow, and a live Three.js WebGL context without context loss or page errors. Mobile screenshot was visually inspected.
+- An isolated server-side Supabase fixture verified the complete browser → Server Action → lookup → external redirect mechanism: uppercase with Enter and lowercase with the button reached the expected Wheel of Names URL at both viewport sizes. Unknown, inactive, and expired fixtures stayed on the page. The destination document was intercepted by the test browser; the URL and navigation were verified without interacting with the external wheel.
+- Live browser → hosted Supabase verification remains pending: `.env.local` has the project URL but no `SUPABASE_SECRET_KEY` at this checkpoint. Fixtures validate browser behavior separately from the real database checks; they are not evidence of a live credentialed REST call. Add the key privately, restart Next.js, and repeat the live lookup before preview sign-off.
+- The CSS file was not changed. Local browser tools/screenshots are ignored under `private/`; `docs/Notes.txt` remains untracked and excluded from staging. No credentials, domain connection, Git-to-Vercel connection, or deployment were added.
+
 ## Next action
 
-Review and merge the dependent branches, then complete Day 3's Supabase/Vercel preview and domain checks. Continue Day 4 with protected `/studio`, persistent throttling, and revocable owner sessions; connect friend codes and greeting pages in Day 5. See `docs/DEVELOPMENT_PLAN.md`.
+Finish the private local secret configuration and live lookup, then review this feature against `codex/day-04-studio`. Review the dependent branches before merging toward `main`. The next infrastructure checkpoint is a Vercel preview with private Preview environment variables and shared Redis throttling, followed by live access/denial tests. Production deployment and `ferciano.dev` DNS are later checkpoints. Continue protected `/studio`, revocable owner sessions, and gift verification separately. See `docs/DEVELOPMENT_PLAN.md` and `docs/DEPLOYMENT_PREP.md`.
