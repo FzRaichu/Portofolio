@@ -4,6 +4,7 @@
 @import "./journey.css";
 @import "./chapter-motion.css";
 @import "./project-gallery.css";
+@import "./code-screen.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -148,29 +149,4 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Landing gate — minimal space-themed entry. The wow-factor lives in the
-   interactive star swarm (canvas), so the form itself stays quiet: no
-   boxes, just underline fields that feel like part of the scene. */
-.landing-field {
-  width: 100%;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid
-    color-mix(in oklch, var(--foreground) 22%, transparent);
-  border-radius: 0;
-  padding: 0.5rem 0;
-  text-align: center;
-  font-size: 1.25rem;
-  letter-spacing: 0.01em;
-  color: var(--foreground);
-  outline: none;
-  transition: border-color 0.35s ease;
-}
-.landing-field::placeholder {
-  color: color-mix(in oklch, var(--foreground) 32%, transparent);
-}
-.landing-field:focus {
-  border-bottom-color: color-mix(in oklch, var(--foreground) 70%, transparent);
 }

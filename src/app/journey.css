@@ -749,16 +749,14 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 22px;
 }
-.contact-form label,
-.access-form label {
+.contact-form label {
   display: grid;
   gap: 12px;
   font-size: 10px;
   color: var(--space-dim);
 }
 .contact-form input,
-.contact-form textarea,
-.access-form input {
+.contact-form textarea {
   width: 100%;
   min-width: 0;
   background: transparent;
@@ -772,8 +770,7 @@ body {
   resize: vertical;
 }
 .contact-form input::placeholder,
-.contact-form textarea::placeholder,
-.access-form input::placeholder {
+.contact-form textarea::placeholder {
   color: var(--space-dim);
   opacity: 0.65;
 }
@@ -809,32 +806,6 @@ body {
   align-items: center;
   gap: 8px;
   min-height: 44px;
-}
-.access-dialog {
-  padding: 38px 30px !important;
-  border: 1px solid var(--space-line);
-}
-.access-title {
-  font-size: 30px !important;
-  line-height: 1.1 !important;
-  letter-spacing: -0.045em;
-  font-weight: 400 !important;
-  margin-bottom: 8px;
-}
-.access-form {
-  display: grid;
-  gap: 22px;
-  margin-top: 12px;
-}
-.access-form input {
-  min-height: 44px;
-  font-size: 15px;
-}
-.access-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 20px;
 }
 .mobile-nav {
   padding: 25px;

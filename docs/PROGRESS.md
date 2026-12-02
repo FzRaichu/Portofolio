@@ -137,6 +137,15 @@ Branch: `codex/day-02-content`, based on `codex/day-01-layout` while the Day 1 p
 - Reduced side rotation to 1.5 degrees of roll and 2 degrees of yaw. Hover or keyboard focus lifts the current card 14px with a subtle border and shadow, while keeping the no-snap position.
 - Verified the desktop composition, hover lift, and 390px mobile layout without horizontal overflow. Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026.
 
-## Next action: Day 3
+## Day 4 advance: Code screen foundation
 
-After the Day 1 and Day 2 branches are reviewed and merged, configure Supabase and Vercel preview, verify owner-route protections, and connect `ferciano.dev` only after the preview is sound. See `docs/DEVELOPMENT_PLAN.md`.
+Branch: `codex/day-04-studio`, based on the Day 2 branch while earlier branches remain unmerged.
+
+- Reworked the existing **For you** dialog into a full-screen responsive Code screen. It appears on the first visit to the public home page in each browser session; **Explore portfolio** enters the public site, and the discreet upper-right **For you** button opens the screen again.
+- The name step routes the reserved owner name **Ferciano** to the existing server-verified credential flow. Other names receive an honest not-ready state with a path back or into the portfolio. No friend records, credentials, or birthday content were added to the client.
+- Kept the existing owner session and editor behavior. Friend recognition, protected greeting pages, persistent access management, and the `/studio` dashboard remain for the planned backend sessions.
+- Browser checks covered the initial screen, owner-name transition, wrong-code feedback using a dummy value, unknown-name response, Explore, top-right reopening, and desktop/mobile layout without horizontal overflow. Lint, typecheck, all 13 tests, and the webpack production build passed on 2 December 2026.
+
+## Next action
+
+Review and merge the dependent branches, then complete Day 3's Supabase/Vercel preview and domain checks. Continue Day 4 with protected `/studio`, persistent throttling, and revocable owner sessions; connect friend codes and greeting pages in Day 5. See `docs/DEVELOPMENT_PLAN.md`.

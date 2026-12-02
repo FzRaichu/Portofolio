@@ -87,7 +87,7 @@ export function Nav() {
           ))}
         </ul>
         <div className="nav-tools">
-          <button type="button" className="private-entry" onClick={access}>
+          <button type="button" className="private-entry" onClick={access} aria-label="Open code screen">
             For you <ArrowUpRight size={12} />
           </button>
           <button
@@ -160,6 +160,7 @@ export function Nav() {
                 type="button"
                 className="mobile-private-entry"
                 onClick={access}
+                aria-label="Open code screen"
               >
                 For you <ArrowUpRight size={15} />
               </button>

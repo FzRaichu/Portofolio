@@ -13,12 +13,12 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The public portfolio opens directly; scroll through Introduction, About, Skills, Projects, and Contact. The discreet **For you** entry opens the optional visitor/owner dialog. Friend gift access is planned for Day 5. The portfolio works without service credentials; contact delivery and persistent editing need the configuration below.
+Open http://localhost:3000. A full-screen **For you** entry appears once per browser session; choose **Explore portfolio** to browse Introduction, About, Skills, Projects, and Contact. The discreet **For you** button at the upper right opens the same screen again. Entering **Ferciano** reveals the existing owner-code step. Other names currently receive a clear not-ready state; friend gift access is planned for Day 5. The portfolio works without service credentials; owner login, contact delivery, and persistent editing need the configuration below.
 
 ## Content
 
 - `src/lib/data.ts`: default profile, skills, projects, fun facts, and music. The public gallery features Pawsitive, SR-Exam, AgriRoute, and a 4×4 preview of more public work linked to the GitHub repository list.
-- Owner mode: open **For you**, enter **Ferciano**, then your existing owner credential. Edit name and role directly. Expand **Edit profile & links** for the bio, tagline, location, education, email, social links, and resume. Fields save on blur; errors are shown instead of pretending a save worked.
+- Owner mode: use the opening Code screen or **For you**, enter **Ferciano**, then your existing owner credential. Edit name and role directly. Expand **Edit profile & links** for the bio, tagline, location, education, email, social links, and resume. Fields save on blur; errors are shown instead of pretending a save worked.
 - Leave optional social links or resume blank to hide them. To use a local resume, place your actual PDF in `public/resume.pdf` and set the resume URL to `/resume.pdf`.
 - Saved Redis values override file defaults. New field updates use `portfolio:site-content:fields`; legacy `portfolio:site-content` values are still read.
 - Project thumbnails: put screenshots in `public/projects/` and set each project’s `thumbnail: { src: "/projects/your-image.webp", alt: "Describe the screen" }` in `src/lib/data.ts`. An 8:5 image fits the gallery frame. Pawsitive uses three tall phone-framed screens from its local web preview: Food, Home with the happy mascot, and a sample Dr. Whiskers chat. SR-Exam shows its coordinator dashboard. These previews use fictional demo data and are labeled accordingly. AgriRoute uses the admin dashboard design reference included in its repository because its Android build could not finish in this environment; the card labels it as a reference. Missing thumbnails show a labeled fallback.
