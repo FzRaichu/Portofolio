@@ -7,6 +7,7 @@
 @import "./code-screen.css";
 @import "./home-studio.css";
 @import "./about-editorial.css";
+@import "./skills-scenes.css";
 
 @custom-variant dark (&:is(.dark *));
 
