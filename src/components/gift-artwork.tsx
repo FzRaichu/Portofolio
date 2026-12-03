@@ -1,7 +1,11 @@
 /** Original static vector artwork; no recipient information or private content. */
-export function GiftArtwork({ kind }: { kind: "devil" | "annabel" }) {
+export function GiftArtwork({ kind }: { kind: "devil" | "annabel" | "santa" | "clown" }) {
+  const labels = {
+    devil: "A mischievous little devil", annabel: "An eerie porcelain doll",
+    santa: "A cheerful Santa Claus", clown: "A playful circus clown",
+  };
   return (
-    <svg role="img" aria-label={kind === "devil" ? "A mischievous little devil" : "An eerie porcelain doll"}
+    <svg role="img" aria-label={labels[kind]}
       viewBox="0 0 400 480" className="relative w-full max-w-sm drop-shadow-[0_0_65px_#b9774930]">
       <defs>
         <radialGradient id="gift-glow"><stop stopColor="#b97749" stopOpacity=".19" /><stop offset="1" stopColor="#b97749" stopOpacity="0" /></radialGradient>
@@ -21,6 +25,41 @@ export function GiftArtwork({ kind }: { kind: "devil" | "annabel" }) {
         <path d="M153 258q47 37 94-4-47 13-94 4" fill="#3a202b" />
         <path d="m166 264 6 14 8-12m42-3 7 12 6-17" fill="#f4dfbd" stroke="none" />
         <path d="M183 306q17 13 34 0" fill="none" stroke="#e4a27b" />
+      </g> : kind === "santa" ? <g stroke="#60443c" strokeWidth="2" strokeLinejoin="round">
+        <path d="M150 390v40h-37q-8-22 16-23v-17m121 0v40h37q8-22-16-23v-17" fill="#302b2c" />
+        <path d="M142 273q-37 28-36 115 94 40 188 0 1-87-36-115" fill="url(#gift-red)" />
+        <path d="M112 376q88 24 176 0v22q-88 25-176 0Z" fill="#eddfc9" />
+        <path d="m145 289-35 12-30 56 24 12 42-52m109-28 35 12 30 56-24 12-42-52" fill="url(#gift-red)" />
+        <path d="m81 350 25 11-7 17-25-11m245-17-25 11 7 17 25-11" fill="#eddfc9" />
+        <ellipse cx="82" cy="378" rx="16" ry="20" fill="#b58c6b" /><ellipse cx="318" cy="378" rx="16" ry="20" fill="#b58c6b" />
+        <path d="M109 345h182v24H109Z" fill="#302b2c" /><rect x="181" y="341" width="38" height="32" rx="4" fill="#d4b074" /><rect x="190" y="349" width="20" height="16" rx="1" fill="#302b2c" />
+        <path d="M128 185q0-69 72-69t72 69v43q-4 69-72 78-68-9-72-78Z" fill="#eddfc9" />
+        <ellipse cx="200" cy="203" rx="62" ry="58" fill="#d5a17f" />
+        <path d="M135 221q7 85 65 104 58-19 65-104l-38 22h-54Z" fill="#f1e5d0" />
+        <path d="M126 158q-2-71 79-85 73-10 84 48l-28 11q-14-35-39-21l39 45Z" fill="url(#gift-red)" />
+        <rect x="122" y="145" width="156" height="29" rx="14" fill="#f1e5d0" /><circle cx="285" cy="126" r="20" fill="#f1e5d0" />
+        <path d="M153 192q12-9 24-2m46 0q12-7 24 2" fill="none" stroke="#f1e5d0" strokeWidth="7" strokeLinecap="round" />
+        <path d="M159 208q7-9 14 0m54 0q7-9 14 0" fill="none" stroke="#443632" strokeWidth="4" strokeLinecap="round" />
+        <ellipse cx="149" cy="225" rx="12" ry="7" fill="#c77d70" stroke="none" /><ellipse cx="251" cy="225" rx="12" ry="7" fill="#c77d70" stroke="none" />
+        <path d="M181 253q19 24 38 0" fill="#80413f" /><path d="M200 236q-22-12-39 9 20 17 39-1 19 18 39 1-17-21-39-9" fill="#f1e5d0" />
+        <ellipse cx="200" cy="229" rx="13" ry="10" fill="#d29278" />
+      </g> : kind === "clown" ? <g stroke="#60443c" strokeWidth="2" strokeLinejoin="round">
+        <path d="M159 391v31h-42q-22 0-18-19 5-17 40-12m102 0v31h42q22 0 18-19-5-17-40-12" fill="#a44c48" />
+        <path d="M148 275q-38 48-25 121h154q13-73-25-121" fill="#68858a" />
+        <path d="m144 290-29 12-34 57 24 15 48-53m103-31 29 12 34 57-24 15-48-53" fill="#c29b66" />
+        <ellipse cx="86" cy="378" rx="16" ry="19" fill="#eddfc9" /><ellipse cx="314" cy="378" rx="16" ry="19" fill="#eddfc9" />
+        <path d="m145 296-7 98m117-98 7 98" stroke="#d7b17a" strokeWidth="15" />
+        <circle cx="200" cy="339" r="9" fill="#c9785a" /><circle cx="200" cy="374" r="9" fill="#d7b17a" />
+        <path d="m200 287-39-17v39Zm0 0 39-17v39Z" fill="#a44c48" /><circle cx="200" cy="287" r="10" fill="#d7b17a" />
+        <path d="M134 158q-29-30-46-5-30 7-12 32-14 28 18 34-9 30 33 26m139-87q29-30 46-5 30 7 12 32 14 28-18 34 9 30-33 26" fill="#b86a46" />
+        <ellipse cx="200" cy="203" rx="78" ry="78" fill="#eadcc7" />
+        <path d="m154 192 13-30 13 30m40 0 13-30 13 30" fill="#68858a" />
+        <path d="M158 203q9-10 18 0m48 0q9-10 18 0" fill="none" stroke="#443632" strokeWidth="4" strokeLinecap="round" />
+        <ellipse cx="145" cy="222" rx="13" ry="10" fill="#c77d70" stroke="none" /><ellipse cx="255" cy="222" rx="13" ry="10" fill="#c77d70" stroke="none" />
+        <path d="M157 237q43 55 86 0-43 17-86 0" fill="#a44c48" /><path d="M171 243q29 20 58 0" fill="#f4e9d6" />
+        <circle cx="200" cy="218" r="17" fill="#b9554b" /><circle cx="195" cy="212" r="4" fill="#e69e86" stroke="none" />
+        <path d="m152 144 26-72 45 5 29 67" fill="#68858a" /><path d="m159 126 82 2 5 17-94-1Z" fill="#c29b66" /><ellipse cx="200" cy="146" rx="67" ry="9" fill="#68858a" />
+        <path d="m231 105 15-16m-15 16 21 3" stroke="#a44c48" strokeWidth="7" strokeLinecap="round" /><circle cx="231" cy="105" r="6" fill="#d7b17a" />
       </g> : <g stroke="#60443c" strokeWidth="2" strokeLinejoin="round">
         <path d="M131 172q-33-82 69-87 102 5 69 87l13 130H118Z" fill="#623728" />
         <path d="M157 267 122 314 97 408q103 42 206 0l-25-94-35-47Z" fill="url(#gift-ivory)" />

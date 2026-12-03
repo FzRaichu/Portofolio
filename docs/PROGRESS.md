@@ -214,3 +214,21 @@ Branch: `codex/code-hyperlink`, continuing the current reviewed deployment branc
 - Lint, explicit typecheck, all 30 Node tests, and the local Webpack production build passed. The initial sandboxed build hit an EPERM creating its existing output directory; the permitted build completed. The remote Vercel build also completed successfully.
 - Both local production-build and final-domain Chrome checks passed at 1440×1000 and 390×844: both public artwork gift routes via lowercase Enter/button, refresh persistence, scoped HttpOnly/SameSite cookies, denial after clearing cookies, direct-access denial, owner API denial, unknown-code feedback, T246 hyperlink regression, Skip, live WebGL, and no horizontal overflow/page errors. The external wheel document alone was intercepted for navigation testing; gift rendering and Supabase lookups were real.
 - HTTPS apex returned 200, `www` redirected with 308 to the apex, and unauthenticated `/birthday` returned 307 to `/`. Existing environment variables and DNS were reused; no migrations, database writes, credential changes, or Git automation changes were made during release. Private gift codes and `docs/Notes.txt` remain excluded from Git.
+
+## Additional public gift artwork — 3 December 2026
+
+- Continued `codex/code-hyperlink` from the verified gift release checkpoint. Added original SVG Santa Claus and circus clown variants, selected server-side by internal titles `gift:santa` and `gift:clown`. The empty default, devil and doll variants remain supported.
+- Checked that both requested codes were absent before inserting two active `gift` routes with destination_url=null and expires_at=null; independently read both rows back. No existing row was overwritten, no migration rerun, and no `gift_pages` row or PIN/hash created. Codes remain outside committed source and fixtures.
+- The existing rate-limited, case-insensitive action, scoped placeholder cookie, fresh route checks and separate owner security are unchanged. `docs/Notes.txt` remains untouched and unstaged.
+
+### Application checks
+
+- Lint, explicit typecheck, all 30 Node tests and the Webpack production build passed. Extended the resolver regression to verify both new artwork mappings and inactive/expired denial. Existing Redis default-content warning remains.
+
+### Browser checks
+
+- Chrome with the local production build and real Supabase at 1440×1000 and 390×844 passed: lowercase Enter/button submissions, both new illustrations, reload, direct-access denial without cookie, reopened code dialog and same-page gift switching. Unknown code denial, T246 redirect (external wheel document intercepted), Skip, live Three.js, owner API 401, no page errors and no horizontal overflow passed. Inspected desktop Santa and mobile clown screenshots; local scripts and screenshots stay under ignored `private/`.
+
+### Deployment handoff
+
+- Database routes are ready; the new illustrations require releasing this application commit. No DNS change or production deploy was performed. Create and verify a protected Preview from the exact commit, then release separately with authorization. Existing server environment variables suffice; no migration is needed.

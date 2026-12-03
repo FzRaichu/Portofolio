@@ -64,3 +64,7 @@ The deployed application supports public gift placeholders, superseding the earl
 This is explicitly not the private gift authentication described in the integration contract. Do not add private content to this renderer or use its cookie to authorize `gift_pages`. Future recipient-name/PIN verification and private publication/access rules remain separate work. Owner authentication and table permissions are unchanged.
 
 The owner subsequently authorized redeployment of the latest version. Commit `d128f5a` is now deployed and tested at `ferciano.dev` as recorded above. No DNS change, new environment variable, or migration was needed. No private access codes were added to source or release metadata.
+
+### Additional artwork ready for release — 3 December 2026
+
+Two additional active gift records are ready in the hosted database. This feature update recognizes internal titles `gift:santa` and `gift:clown` for the new public SVG variants. The released devil/doll behavior and private-gift security boundary are unchanged. Release this update through a protected Preview and a separately authorized production release; no migration, DNS change or new environment variable is required. No deployment was performed for this update.

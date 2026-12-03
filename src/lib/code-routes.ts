@@ -13,7 +13,9 @@ export async function getGiftPlaceholder(id: string) {
   const route = await lookupRoute("id", id);
   if (!route || route.type !== "gift" || route.destination_url !== null) return null;
   return { artwork: route.title === "gift:devil" ? "devil" as const
-    : route.title === "gift:annabel" ? "annabel" as const : null };
+    : route.title === "gift:annabel" ? "annabel" as const
+    : route.title === "gift:santa" ? "santa" as const
+    : route.title === "gift:clown" ? "clown" as const : null };
 }
 
 async function lookupRoute(field: "id" | "code", value: string) {

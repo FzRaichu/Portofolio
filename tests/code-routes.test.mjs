@@ -128,6 +128,14 @@ test("placeholder rechecks active gift by ID and defaults to empty without priva
   assert.equal((await getGiftPlaceholder(giftId)).artwork, "devil");
   rows = [{ ...gift, title: "gift:annabel" }];
   assert.equal((await getGiftPlaceholder(giftId)).artwork, "annabel");
+  for (const artwork of ["santa", "clown"]) {
+    rows = [{ ...gift, title: `gift:${artwork}` }];
+    assert.equal((await getGiftPlaceholder(giftId)).artwork, artwork);
+    rows = [{ ...gift, title: `gift:${artwork}`, is_active: false }];
+    assert.equal(await getGiftPlaceholder(giftId), null);
+    rows = [{ ...gift, title: `gift:${artwork}`, expires_at: "2000-01-01" }];
+    assert.equal(await getGiftPlaceholder(giftId), null);
+  }
   rows = [{ ...gift, title: "Birthday" }];
   assert.equal((await getGiftPlaceholder(giftId)).artwork, null);
   for (const route of [{ ...gift, is_active: false }, { ...gift, expires_at: "2000-01-01" },
