@@ -1,6 +1,6 @@
 # Portfolio checkpoint
 
-Updated: 3 December 2026.
+Updated: 4 December 2026.
 
 ## Completed: Day 1
 
@@ -232,3 +232,10 @@ Branch: `codex/code-hyperlink`, continuing the current reviewed deployment branc
 ### Deployment handoff
 
 - Database routes are ready; the new illustrations require releasing this application commit. No DNS change or production deploy was performed. Create and verify a protected Preview from the exact commit, then release separately with authorization. Existing server environment variables suffice; no migration is needed.
+
+## Santa and clown production release — 4 December 2026
+
+- The owner authorized redeployment of the latest version. Published exact commit `09720ed` from `codex/code-hyperlink`; deployment `dpl_38eNJL4gqGD1FdSDu11A7ZCSCjz2` is READY in Production and owns `ferciano.dev`. Previous deployment: `dpl_MGLqdZrZP1xvYjhBg9HCqUbyJn1b` from `d128f5a`.
+- Lint, explicit typecheck, all 30 Node tests, the local Webpack build, and the remote Vercel build passed. Local mobile screenshots of both new illustrations were visually inspected.
+- Chrome at 1440×1000 and 390×844 passed against both the local production build and the final domain: both new artwork routes, lowercase Enter/button input, reload, reopening/switching gifts, denial without the scoped cookie, unknown codes, owner API denial, T246 regression, Skip, live WebGL, and no overflow/page errors. Gift lookups and rendering used the real hosted Supabase; only the external wheel document was intercepted.
+- HTTPS apex returned 200, `www` returned 308 to the apex, and direct `/birthday` without access returned 307 to `/`. Existing DNS and server variables were reused. No database writes, migrations, secret changes, or Git automation changes were made. Private codes and `docs/Notes.txt` remain excluded from Git.
