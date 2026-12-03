@@ -42,12 +42,18 @@ export type Project = {
   sample?: boolean;
   openGithubOnClick?: boolean;
   thumbnail?: { src: string; alt: string; label?: string };
+  motionPreview?: { poster: string; animation: string; alt: string };
 };
 
 // Safe public seed for the planned persistent content layer.
 export const projects: Project[] = [
   {
     slug: "pawsitive",
+    motionPreview: {
+      poster: "/projects/motion/pawsitive-poster.webp",
+      animation: "/projects/motion/pawsitive.webp",
+      alt: "Three floating Pawsitive phones showing nutrition, the pet dashboard, and chat.",
+    },
     title: "Pawsitive",
     summary: "Pawsitive turns daily nutrition, walking, and sleep into an approachable health journey.",
     description: "A Garuda Hacks health gamification project. A mascot reflects daily habits, supported by a health status recommender and a lifestyle chatbot.",
@@ -67,6 +73,11 @@ export const projects: Project[] = [
   },
   {
     slug: "sr-exam",
+    motionPreview: {
+      poster: "/projects/motion/sr-exam-poster.webp",
+      animation: "/projects/motion/sr-exam.webp",
+      alt: "An exam schedule row lifts out of the SR-Exam coordinator dashboard.",
+    },
     title: "SR-Exam",
     summary: "A desktop exam management system for schedules, proctors, and reports.",
     description: "Built for the LC167 technical test, SR-Exam brings student, assistant, coordinator, and subject development workflows into one desktop application.",
@@ -86,6 +97,11 @@ export const projects: Project[] = [
   },
   {
     slug: "agriroute",
+    motionPreview: {
+      poster: "/projects/motion/agriroute-poster.webp",
+      animation: "/projects/motion/agriroute.webp",
+      alt: "A delivery route connects checkpoints beside the AgriRoute logistics dashboard.",
+    },
     title: "AgriRoute",
     summary: "A logistics platform connecting farmers, drivers, and coordinators for shared produce deliveries.",
     description: "AgriRoute explores more efficient agricultural deliveries through a Flutter mobile app and a coordinating admin panel backed by Supabase.",
@@ -105,6 +121,11 @@ export const projects: Project[] = [
   },
   {
     slug: "github-archive",
+    motionPreview: {
+      poster: "/projects/motion/github-archive-poster.webp",
+      animation: "/projects/motion/github-archive.webp",
+      alt: "Columns of repository pages and project charts from Ferciano’s GitHub archive.",
+    },
     title: "More on GitHub",
     summary: "More experiments, prototypes, and coursework live in my GitHub archive.",
     description: "A wider collection of public work, including Lab-Guard, Hey-Slides, NLP experiments, computer vision, and an HCI redesign.",

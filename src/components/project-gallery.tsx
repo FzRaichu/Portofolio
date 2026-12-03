@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { ProjectThumbnail } from "@/components/project-thumbnail";
 import { ProjectDialog } from "@/components/project-dialog";
@@ -38,9 +39,14 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
   const [visible, setVisible] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [manuallyPaused, setManuallyPaused] = useState(false);
+  const [playback, setPlayback] = useState<"auto" | "browsing" | "paused">("auto");
+  const manuallyPaused = playback !== "auto";
+  function browseProjects() {
+    setPlayback((current) => current === "auto" ? "browsing" : current);
+  }
   const { paused } = useMotionSetting();
   const pageVisible = usePageVisible();
+  const playPreview = visible && pageVisible && !paused && !open && !dragging && playback !== "paused";
   const looping = projects.length > 1;
   const autoplay = looping && visible && pageVisible && !paused && !hovered && !dragging && !manuallyPaused && !open;
   const slides = looping
@@ -185,7 +191,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
                   : null;
         if (index === null) return;
         event.preventDefault();
-        setManuallyPaused(true);
+        browseProjects();
         goTo(index);
         if (index >= 0 && index < projects.length) {
           (
@@ -256,7 +262,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
             event.stopPropagation();
             drag.current.moved = false;
           } else if ((event.target as HTMLElement).closest(".gallery-card")) {
-            setManuallyPaused(true);
+            browseProjects();
           }
         }}
       >
@@ -274,7 +280,18 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
               const content = (
                 <>
                   <div className="gallery-image">
-                    <ProjectThumbnail project={project} />
+                    {project.motionPreview ? (
+                      <div className="project-thumbnail">
+                        <Image
+                          src={playPreview && index === active && !clone ? project.motionPreview.animation : project.motionPreview.poster}
+                          alt={project.motionPreview.alt}
+                          width={720}
+                          height={450}
+                          draggable={false}
+                          unoptimized
+                        />
+                      </div>
+                    ) : <ProjectThumbnail project={project} />}
                     <span className="gallery-image-label">
                       {project.thumbnail?.label ?? (project.sample ? "SAMPLE PREVIEW" : "SELECTED WORK")}
                     </span>
@@ -347,7 +364,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
           aria-label="Previous project"
           disabled={!looping}
           onClick={() => {
-            setManuallyPaused(true);
+            browseProjects();
             goTo(active - 1);
           }}
         >
@@ -374,7 +391,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
           aria-label="Next project"
           disabled={!looping}
           onClick={() => {
-            setManuallyPaused(true);
+            browseProjects();
             goTo(active + 1);
           }}
         >
@@ -386,7 +403,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
           aria-label={manuallyPaused ? "Play project carousel" : "Pause project carousel"}
           aria-pressed={manuallyPaused}
           disabled={paused || !looping}
-          onClick={() => setManuallyPaused((value) => !value)}
+          onClick={() => setPlayback((current) => current === "auto" ? "paused" : "auto")}
         >
           {manuallyPaused ? <Play size={14} /> : <Pause size={14} />}
           <span>{manuallyPaused ? "Play" : "Pause"}</span>
