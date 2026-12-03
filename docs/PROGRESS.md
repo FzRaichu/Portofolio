@@ -1,6 +1,6 @@
 # Portfolio checkpoint
 
-Updated: 2 December 2026.
+Updated: 3 December 2026.
 
 ## Completed: Day 1
 
@@ -171,6 +171,14 @@ Branch: `codex/code-hyperlink`, based on committed Code screen checkpoint `9016b
 - Confirmed public DNS resolution, Vercel `misconfigured: false`, HTTPS 200 with the portfolio title, HTTP → HTTPS 308, and `www` → apex 308. Chrome desktop/mobile checks passed on both the public Vercel alias and final domain: the real Supabase lookup, Enter, lowercase button submission, hyperlink navigation, unknown-code denial, Skip, Three.js, no overflow, and no page errors. The external wheel document was intercepted by the browser test; the expected destination URL was verified.
 - Unauthenticated reads returned 401 for `/api/messages` and 404 for `/inbox`; no error/fatal runtime log entries matched the verification window. Real owner-password login and contact delivery remain untested. Redis/Resend are unconfigured: shared throttling, persistent edits/inbox, and contact delivery remain separate setup work; the contact action currently provides direct-email fallback feedback.
 - This publication changes only deployment documentation in Git. `docs/Notes.txt` remains untracked. See `DEPLOYMENT_PREP.md` for exact deployment/DNS details and future release precautions.
+
+## Latest production redeployment: 3 December 2026
+
+- Redeployed the latest Home, About/terminal, animated project assets, and Skills changes from exact commit `835ad9f` on `codex/code-hyperlink`. This includes committed UI work through `0c5c4e2` and the separate ESLint fix excluding `private/**`. `docs/Notes.txt` remains untracked and no private tools or credentials were staged.
+- Lint, explicit typecheck, all 26 tests, and the local Webpack production build passed. Chrome checks of the built app passed at 1440×1000 and 390×844; the portrait and About screenshots were visually inspected.
+- Vercel deployment `dpl_BrP7qXVAHGCP1GkkFSfaD2Mrqnw2` reached READY in Production and owns `ferciano.dev`. The preceding production deployment was `dpl_44NEWKDwwo91AhovqZq5NyEhTaMo` from commit `7ee6624`. The existing project, environment variables, and DNS were reused.
+- Repeated desktop/mobile checks on `ferciano.dev`: portrait image loaded, About content matched, Skills opened and closed with Escape, all four animated WebP assets returned 200, Three.js retained its WebGL context, and no page errors or horizontal overflow occurred. The real Supabase flow passed for uppercase with Enter, lowercase with the submit button, unknown-code denial, and Skip. Only the external destination document was intercepted for redirect testing.
+- HTTPS apex returned 200; `www` returned 308 to the HTTPS apex. Publication remains manual from exact reviewed commits; `main` was not changed and Git automation was not enabled.
 
 ## Next action
 
