@@ -183,3 +183,27 @@ Branch: `codex/code-hyperlink`, based on committed Code screen checkpoint `9016b
 ## Next action
 
 The public portfolio and hyperlink lookup are live at `ferciano.dev`. Review the dependent branches before merging toward `main` or enabling automatic Git releases. Configure shared Redis throttling/storage and contact delivery, then verify owner sessions and real delivery. Continue protected `/studio`, revocable owner sessions, and gift verification separately. See `docs/DEVELOPMENT_PLAN.md` and `docs/DEPLOYMENT_PREP.md`.
+
+## Gift placeholder and public artwork — 3 December 2026
+
+Branch: `codex/code-hyperlink`, continuing the current reviewed deployment branch. The only pre-existing untracked file was `docs/Notes.txt`; it remains untouched and unstaged.
+
+- Enabled active, unexpired `gift` routes through the existing rate-limited Server Action. Input remains case insensitive. A successful lookup opens `/birthday` with a separate, signed, HttpOnly, SameSite cookie scoped to that path for 15 minutes. Each server request rechecks the route by UUID without caching, including deactivation, expiry and route type. Direct access without the cookie returns to the code screen.
+- All gift routes default to an empty section in the existing site shell. The user's final request adds two exceptions: original static SVG artwork of a devil and an eerie porcelain doll. Internal `code_routes.title` values `gift:devil` and `gift:annabel` select those public illustrations; other titles leave the section empty. No recipient data, greetings, photos, music, or coming-soon text was added.
+- Inserted and independently verified two previously absent hosted gift routes with active=true, destination_url=null and expires_at=null. Access codes are kept out of source, fixtures, and commit metadata. No existing route was overwritten; the existing migration was not rerun. `gift_pages` still has zero rows and no fake PIN/hash was created.
+- This cookie authorizes public placeholder artwork only. It is purpose-separated from owner sessions and must never authorize private gift content. Future private content still requires its own name/PIN verification, published-state checks and revocable authorization. The current page never reads `gift_pages`.
+
+### Application checks
+
+- ESLint, `tsc --noEmit`, all 30 Node tests, and `next build --webpack` passed. The initial sandboxed build was denied permission to create its output directory; the permitted build succeeded. Existing Redis-unconfigured default-content warnings remain.
+- Regression tests cover internal-only gift navigation, malformed routes, fresh route checks, empty/default artwork selection, inactive/expired denial, token tampering/expiry, owner-token isolation, scoped cookies, lookup throttling and existing HTTPS hyperlink safety.
+
+### Browser checks
+
+- Chrome against the local production build and real hosted Supabase, at 1440×1000 and 390×844: lowercase submissions via Enter and the Continue button open both artwork variants; refresh retains access; clearing the cookie prevents direct access. Unknown codes stay on the code screen. T246 still opens its stored HTTPS destination (only the external wheel document was intercepted). Skip, live Three.js WebGL, owner API denial (401), no horizontal overflow and no page errors passed.
+- Separate local fixture adapter at the same desktop/mobile sizes: inactive and expired gift records show denial without navigation; an active gift with an ordinary internal title opens a genuinely empty gift section. Fixtures and screenshots remain ignored under `private/` and do not alter the hosted records.
+
+### Deployment handoff
+
+- No DNS changes or production deployment in this session. Database records are ready; the current production application continues to reject gift routes until this code is released.
+- Create a protected Preview from this exact feature commit with the existing server-only `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `SESSION_SECRET`; verify both artwork routes and T246 there, then obtain release authorization before promoting that reviewed commit. No migration or additional environment variable is required. Redis remains recommended for a shared production attempt limit.

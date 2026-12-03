@@ -55,3 +55,11 @@ Preview and Production server variables are configured. For future changes, buil
 2. Configure Redis privately for shared throttling, persistent edits, and inbox storage. Configure Redis or verified Resend delivery before expecting contact submissions to arrive; repeat delivery and owner-session tests after setup.
 3. Build future previews and staged production deployments with their correct environment variables, test the deployed flow, then release. Preserve existing deployment protection and DNS records.
 4. Keep owner/gift route flows inaccessible until their authentication, revocation, and authorization checks are implemented and tested.
+
+## Gift placeholder implementation ready — 3 December 2026
+
+The feature branch now supports public gift placeholders; this supersedes the earlier not-ready behavior **after deployment**. Gift code lookup creates a distinct, signed 15-minute placeholder cookie and opens `/birthday`. The page rechecks the active, unexpired gift route server-side on each request. An ordinary internal title gives an empty section; internal titles `gift:devil` and `gift:annabel` select the requested public SVG illustrations. The two hosted records have been inserted and verified. `gift_pages` remains empty; no migration was rerun.
+
+This is explicitly not the private gift authentication described in the integration contract. Do not add private content to this renderer or use its cookie to authorize `gift_pages`. Future recipient-name/PIN verification and private publication/access rules remain separate work. Owner authentication and table permissions are unchanged.
+
+No production deployment or DNS change was performed. Build a protected Preview from the reviewed feature commit using the existing server environment, verify the gift routes and hyperlink regression, then obtain release authorization. No new environment variable or migration is needed. The live production deployment remains the checkpoint above until a separate release.

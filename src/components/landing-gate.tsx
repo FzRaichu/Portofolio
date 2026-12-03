@@ -203,25 +203,25 @@ export function LandingGate() {
   const hydrated = useHydrated();
   const { paused } = useMotionSetting();
   const [seen, setSeen] = useSessionValue(CODE_SCREEN_SEEN_KEY);
-  const [requested, setRequested] = useState(false);
+  const [requestedPath, setRequestedPath] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [state, formAction, pending] = useActionState(submitCode, { message: "" });
   const [edited, setEdited] = useState(true);
-  const open = requested || (hydrated && pathname === "/" && seen !== "1");
+  const open = requestedPath === pathname || (hydrated && pathname === "/" && seen !== "1");
 
   useEffect(() => {
     const show = () => {
       setCode("");
       setEdited(true);
-      setRequested(true);
+      setRequestedPath(pathname);
     };
     window.addEventListener(ACCESS_EVENT, show);
     return () => window.removeEventListener(ACCESS_EVENT, show);
-  }, []);
+  }, [pathname]);
 
   const close = () => {
     setSeen("1");
-    setRequested(false);
+    setRequestedPath(null);
     setCode("");
     setEdited(true);
   };

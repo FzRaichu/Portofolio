@@ -11,7 +11,7 @@ function load(file, { mocks = {}, env = {}, fetch = globalThis.fetch, clock = Da
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   vm.runInNewContext(source, {
-    exports, URL, URLSearchParams, AbortSignal, Date: clock, fetch, process: { env },
+    exports, Buffer, URL, URLSearchParams, AbortSignal, Date: clock, fetch, process: { env },
     require(id) {
       if (id === "server-only") return {};
       if (id === "crypto") return crypto;
@@ -34,7 +34,7 @@ test("lookup normalizes lowercase and whitespace and filters active, unexpired r
     assert.equal(url.searchParams.get("code"), "eq.ABC123");
     assert.equal(url.searchParams.get("is_active"), "eq.true");
     assert.match(url.searchParams.get("or"), /^\(expires_at.is.null,expires_at.gt\./);
-    assert.equal(url.searchParams.get("select"), "type,destination_url,is_active,expires_at");
+    assert.equal(url.searchParams.get("select"), "id,title,type,destination_url,is_active,expires_at");
     assert.equal(options.cache, "no-store");
     assert.equal(options.headers.apikey, env.SUPABASE_SECRET_KEY);
     return { ok: true, json: async () => [active] };
@@ -61,11 +61,11 @@ test("input cannot inject filters or supply a destination", async () => {
   assert.equal(requests, 0);
 });
 
-test("unsafe stored URLs and unavailable owner/gift flows never grant access", async () => {
+test("unsafe stored URLs and unavailable owner flows never grant access", async () => {
   for (const destination_url of ["http://example.com", "javascript:alert(1)", "//example.com", "https://", "https://user:pass@example.com", "https://example.com/ bad", null]) {
     assert.equal((await resolver([{ ...active, destination_url }])("ABC123")).destination, undefined);
   }
-  for (const type of ["owner", "gift", "other"]) {
+  for (const type of ["owner", "other"]) {
     const result = await resolver([{ ...active, type }])("ABC123");
     assert.equal(result.destination, undefined);
     assert.match(result.message, /not available yet/);
@@ -90,6 +90,7 @@ test("server action redirects only to the resolver's stored URL and rate-limits 
     "next/headers": { headers: async () => new Headers() },
     "next/navigation": { redirect: (url) => { throw new Error(`REDIRECT:${url}`); } },
     "@/lib/code-rate-limit": { allowCodeAttempt: async () => allowed },
+    "@/lib/gift-placeholder": {},
     "@/lib/code-routes": { resolveCode: async (code) => { input = code; return { destination: active.destination_url }; } },
   } }).submitCode;
   const form = new FormData();
@@ -101,6 +102,79 @@ test("server action redirects only to the resolver's stored URL and rate-limits 
   input = undefined;
   assert.match((await submit({}, form)).message, /Too many attempts/);
   assert.equal(input, undefined);
+});
+
+const giftId = "12345678-1234-1234-1234-123456789abc";
+const gift = { ...active, id: giftId, type: "gift", destination_url: null, title: "gift:devil" };
+
+test("gift codes use a fixed internal destination and reject malformed routes", async () => {
+  const result = await resolver([gift])("EXAMPLE");
+  assert.equal(result.destination, "/birthday");
+  assert.equal(result.giftRouteId, giftId);
+  for (const route of [{ ...gift, id: "//evil.test" }, { ...gift, destination_url: "https://evil.test" },
+    { ...gift, is_active: false }, { ...gift, expires_at: "2000-01-01" }]) {
+    assert.equal((await resolver([route])("EXAMPLE")).destination, undefined);
+  }
+});
+
+test("placeholder rechecks active gift by ID and defaults to empty without private table reads", async () => {
+  let rows = [gift];
+  const { getGiftPlaceholder } = load("src/lib/code-routes.ts", { env, fetch: async (url, options) => {
+    assert.equal(url.pathname, "/rest/v1/code_routes");
+    assert.equal(url.searchParams.get("id"), `eq.${giftId}`);
+    assert.equal(options.cache, "no-store");
+    return { ok: true, json: async () => rows };
+  } });
+  assert.equal((await getGiftPlaceholder(giftId)).artwork, "devil");
+  rows = [{ ...gift, title: "gift:annabel" }];
+  assert.equal((await getGiftPlaceholder(giftId)).artwork, "annabel");
+  rows = [{ ...gift, title: "Birthday" }];
+  assert.equal((await getGiftPlaceholder(giftId)).artwork, null);
+  for (const route of [{ ...gift, is_active: false }, { ...gift, expires_at: "2000-01-01" },
+    { ...gift, type: "owner" }, { ...gift, type: "hyperlink" }]) {
+    rows = [route];
+    assert.equal(await getGiftPlaceholder(giftId), null);
+  }
+  assert.equal(await getGiftPlaceholder("bad-id"), null);
+});
+
+test("placeholder token resists tampering, expires, and cannot grant an owner session", () => {
+  let now = Date.now();
+  class Clock extends Date { static now() { return now; } }
+  const options = { env: { SESSION_SECRET: "test-only-secret" }, clock: Clock };
+  const { createGiftPlaceholderToken, readGiftPlaceholderToken } = load("src/lib/gift-placeholder.ts", options);
+  const { createSessionToken, verifySessionToken } = load("src/lib/session.ts", options);
+  const token = createGiftPlaceholderToken(giftId);
+  assert.equal(readGiftPlaceholderToken(token), giftId);
+  assert.equal(readGiftPlaceholderToken(token.replace(giftId, giftId.replace("abc", "abd"))), null);
+  assert.equal(readGiftPlaceholderToken(token + ".extra"), null);
+  assert.equal(readGiftPlaceholderToken(undefined), null);
+  assert.equal(verifySessionToken(token), false);
+  assert.equal(readGiftPlaceholderToken(createSessionToken()), null);
+  now += 900001;
+  assert.equal(readGiftPlaceholderToken(token), null);
+});
+
+test("gift action issues only a scoped HttpOnly placeholder cookie before internal navigation", async () => {
+  let cookie;
+  let allowed = true;
+  const submit = load("src/app/actions/code.ts", { env: { NODE_ENV: "production" }, mocks: {
+    "next/headers": { headers: async () => new Headers(), cookies: async () => ({ set: (...args) => { cookie = args; } }) },
+    "next/navigation": { redirect: (url) => { throw new Error(`REDIRECT:${url}`); } },
+    "@/lib/code-rate-limit": { allowCodeAttempt: async () => allowed },
+    "@/lib/code-routes": { resolveCode: async () => ({ destination: "/birthday", giftRouteId: giftId }) },
+    "@/lib/gift-placeholder": { createGiftPlaceholderToken: () => "signed", GIFT_COOKIE: "portfolio_gift_placeholder", GIFT_MAX_AGE: 900 },
+  } }).submitCode;
+  await assert.rejects(submit({}, new FormData()), /REDIRECT:\/birthday/);
+  assert.equal(cookie[0], "portfolio_gift_placeholder");
+  assert.equal(cookie[2].path, "/birthday");
+  assert.equal(cookie[2].httpOnly, true);
+  assert.equal(cookie[2].secure, true);
+  assert.equal(cookie[2].sameSite, "lax");
+  allowed = false;
+  cookie = undefined;
+  assert.match((await submit({}, new FormData())).message, /Too many attempts/);
+  assert.equal(cookie, undefined);
 });
 
 test("local rate limit caps attempts, isolates clients, and resets after one minute", async () => {
