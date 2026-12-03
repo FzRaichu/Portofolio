@@ -6,6 +6,7 @@
 @import "./project-gallery.css";
 @import "./code-screen.css";
 @import "./home-studio.css";
+@import "./about-editorial.css";
 
 @custom-variant dark (&:is(.dark *));
 

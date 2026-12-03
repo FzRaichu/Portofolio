@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { motion } from "motion/react";
 import { Pause, Play } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { CHAPTERS } from "@/lib/journey";
@@ -9,7 +8,7 @@ import { useSectionNav } from "@/lib/section-nav";
 import { useMotionSetting } from "@/lib/browser-state";
 
 export function JourneyControls() {
-  const { progress, activeIndex, goToId } = useSectionNav();
+  const { activeIndex, goToId } = useSectionNav();
   const { paused, reduced, toggle } = useMotionSetting();
   const pathname = usePathname();
   useEffect(() => {
@@ -21,9 +20,6 @@ export function JourneyControls() {
   if (pathname !== "/") return null;
   return (
     <>
-      <div aria-hidden="true" className="journey-progress">
-        <motion.div style={{ scaleX: progress }} />
-      </div>
       <nav className="chapter-rail" aria-label="Journey chapters">
         {CHAPTERS.map((chapter, index) => (
           <button

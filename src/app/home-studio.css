@@ -17,13 +17,6 @@
   margin: 0;
   position: relative;
 }
-/* Keep the portrait planted while subsequent chapters retain their scroll motion. */
-.chapter-motion-enabled .studio-hero > .studio-inner {
-  transform: none;
-  opacity: 1;
-}
-.chapter-motion-enabled .studio-hero::before,
-.chapter-motion-enabled .studio-hero::after { display: none; }
 .studio-intro {
   position: absolute;
   z-index: 3;
@@ -153,7 +146,6 @@ body:has(.site-header[data-home="true"]) .journey-status {
   color: var(--space-dim);
 }
 body:has(.site-header[data-home="true"]) .rail-mark { background: var(--space-accent); }
-body:has(.site-header[data-home="true"]) .journey-progress { opacity: 0; }
 @media (min-width: 1600px) {
   .studio-intro { top: 150px; }
 }

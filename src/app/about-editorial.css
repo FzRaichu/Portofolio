@@ -1,0 +1,175 @@
+/* An open editorial layout, over the shared scene. */
+.about-chapter { padding: 48px 0 88px; }
+.about-editorial { max-width: 1180px; }
+.about-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--space-line);
+  margin-bottom: 24px;
+}
+.about-section-label > :first-child { color: var(--space-accent); }
+.about-editorial-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(42px, 6vw, 96px);
+  align-items: start;
+}
+.about-headline.section-title {
+  font-size: clamp(48px, 5.3vw, 80px);
+  line-height: 0.99;
+  letter-spacing: -0.065em;
+}
+.about-headline .text-dim { color: var(--space-accent); }
+.about-heading-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  color: var(--space-dim);
+  font: 8px/1.8 var(--font-geist-mono);
+  letter-spacing: 0.06em;
+}
+.about-heading-note > span {
+  width: 26px;
+  height: 1px;
+  background: var(--space-accent);
+}
+.about-principles {
+  display: grid;
+  gap: 10px;
+  max-width: 370px;
+  margin-top: 18px;
+  color: var(--space-dim);
+  font-size: 14px;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.about-principles p:first-child { color: var(--space-ink); }
+.about-story { min-width: 0; padding-top: 6px; }
+.about-story-label {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--space-ink);
+}
+.about-current { margin-top: 18px; }
+.about-current-item {
+  padding: 12px 0;
+  border-top: 1px solid var(--space-line);
+}
+.about-current-item > .micro-label {
+  color: var(--space-accent);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+.about-current-item h3 {
+  margin-top: 8px;
+  font-size: clamp(23px, 2.25vw, 32px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  color: var(--space-ink);
+}
+.about-current-detail {
+  margin-top: 8px;
+  color: var(--space-dim);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.about-current-detail > span { color: var(--space-ink); }
+.about-current-detail > [aria-hidden] { padding-inline: 7px; color: var(--space-dim); }
+.about-story .about-bio {
+  margin-top: 20px;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.85;
+  color: var(--space-dim);
+  text-wrap: pretty;
+}
+.about-story .about-bio p:first-child {
+  color: var(--space-ink);
+  font-size: 1em;
+  line-height: 1.85;
+  letter-spacing: -0.02em;
+}
+.about-facts { margin: 0; }
+.about-facts > div {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 20px;
+  padding: 15px 0;
+  border-top: 1px solid var(--space-line);
+  align-items: baseline;
+}
+.about-facts dt {
+  color: var(--space-dim);
+  font: 8px/1.7 var(--font-geist-mono);
+  letter-spacing: 0.08em;
+}
+.about-facts dd {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--space-ink);
+  overflow-wrap: anywhere;
+}
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding-top: 8px;
+}
+.about-links a, .about-links button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 11px;
+  color: var(--space-dim);
+  transition: color 0.2s;
+}
+.about-links .about-contact-link { color: var(--space-accent); }
+.about-links a:hover, .about-links button:hover { color: var(--space-ink); }
+.about-links svg { transition: transform 0.25s; }
+.about-links a:hover svg, .about-links button:hover svg { transform: translate(2px, -2px); }
+.about-personal-note {
+  margin-top: 12px;
+  color: var(--space-dim);
+  font-size: 12px;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.about-personal-note p + p { margin-top: 4px; }
+.about-curious { margin-top: 24px; }
+.about-curious .terminal-disclosure {
+  margin-top: 0;
+  border-inline: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--background) 45%, transparent);
+}
+.about-curious .terminal-disclosure summary { padding: 22px 0; gap: 15px; }
+.about-curious .terminal-disclosure summary > svg { color: var(--space-accent); }
+.about-curious-label { display: grid; gap: 6px; color: var(--space-ink); font: 13px var(--font-geist-sans); }
+.about-curious-label > span { color: var(--space-dim); font: 10px/1.6 var(--font-geist-sans); }
+.about-curious .disclosure-plus { color: var(--space-accent); transition: transform 0.25s; }
+.about-curious .terminal-content { padding: 0 0 24px; max-width: 100%; }
+.about-curious .fun-facts { margin: 20px 0; }
+@media (max-width: 767px) {
+  .about-chapter { padding: 84px 0 88px; }
+  .about-section-label { margin-bottom: 34px; padding-bottom: 18px; }
+  .about-editorial-grid { grid-template-columns: 1fr; gap: 34px; }
+  .about-headline.section-title { font-size: clamp(38px, 10.5vw, 64px); }
+  .about-heading-note { margin-top: 22px; font-size: 7px; }
+  .about-story { padding-top: 0; }
+  .about-story .about-bio { font-size: 15px; margin-top: 16px; }
+  .about-current { margin-top: 22px; }
+  .about-personal-note { margin-top: 24px; }
+  .about-curious { margin-top: 34px; }
+  .about-curious-label { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-links svg, .about-curious .disclosure-plus { transition: none; }
+}
+html[data-motion="still"] .about-links svg,
+html[data-motion="still"] .about-curious .disclosure-plus { transition: none; }

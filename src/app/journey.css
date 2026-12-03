@@ -143,7 +143,6 @@ body {
   z-index: 40;
   background: color-mix(in srgb, var(--background) 78%, transparent);
   backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--space-line);
 }
 .site-nav {
   width: min(100% - 96px, 1320px);
@@ -225,21 +224,6 @@ body {
   width: 36px;
   height: 40px;
   color: var(--space-dim);
-}
-.journey-progress {
-  position: fixed;
-  top: 79px;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  z-index: 41;
-  pointer-events: none;
-}
-.journey-progress > div {
-  width: 100%;
-  height: 100%;
-  transform-origin: left;
-  background: var(--space-accent);
 }
 .chapter-rail {
   position: fixed;
@@ -835,15 +819,6 @@ body {
   font-size: 13px;
   color: var(--space-dim);
 }
-@media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html.journey-scroll:not([data-motion="still"]) {
-    scroll-snap-type: y proximity;
-    scroll-padding-top: 0;
-  }
-  .journey-scroll .chapter {
-    scroll-snap-align: start;
-  }
-}
 @media (max-width: 1100px) {
   .chapter-inner {
     width: calc(100% - 112px);
@@ -895,9 +870,6 @@ body {
     margin-right: 0;
     padding: 0 8px;
     border: 0;
-  }
-  .journey-progress {
-    top: 67px;
   }
   .journey-status {
     padding: 0 22px;
