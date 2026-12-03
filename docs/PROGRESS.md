@@ -207,3 +207,10 @@ Branch: `codex/code-hyperlink`, continuing the current reviewed deployment branc
 
 - No DNS changes or production deployment in this session. Database records are ready; the current production application continues to reject gift routes until this code is released.
 - Create a protected Preview from this exact feature commit with the existing server-only `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `SESSION_SECRET`; verify both artwork routes and T246 there, then obtain release authorization before promoting that reviewed commit. No migration or additional environment variable is required. Redis remains recommended for a shared production attempt limit.
+
+## Gift production release — 3 December 2026
+
+- Following the owner's separate redeploy request, published exact commit `d128f5a` from `codex/code-hyperlink` to Production. Deployment `dpl_MGLqdZrZP1xvYjhBg9HCqUbyJn1b` is READY and owns `ferciano.dev`; previous deployment was `dpl_BrP7qXVAHGCP1GkkFSfaD2Mrqnw2` from `835ad9f`.
+- Lint, explicit typecheck, all 30 Node tests, and the local Webpack production build passed. The initial sandboxed build hit an EPERM creating its existing output directory; the permitted build completed. The remote Vercel build also completed successfully.
+- Both local production-build and final-domain Chrome checks passed at 1440×1000 and 390×844: both public artwork gift routes via lowercase Enter/button, refresh persistence, scoped HttpOnly/SameSite cookies, denial after clearing cookies, direct-access denial, owner API denial, unknown-code feedback, T246 hyperlink regression, Skip, live WebGL, and no horizontal overflow/page errors. The external wheel document alone was intercepted for navigation testing; gift rendering and Supabase lookups were real.
+- HTTPS apex returned 200, `www` redirected with 308 to the apex, and unauthenticated `/birthday` returned 307 to `/`. Existing environment variables and DNS were reused; no migrations, database writes, credential changes, or Git automation changes were made during release. Private gift codes and `docs/Notes.txt` remain excluded from Git.
