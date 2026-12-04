@@ -1039,8 +1039,6 @@ html[data-motion="still"] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  .action-primary:hover {
-    transform: none;
-  }
+html[data-motion="still"] .action-primary:hover {
+  transform: none;
 }

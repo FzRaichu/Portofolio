@@ -213,10 +213,6 @@
   .code-screen-glow-two { bottom: -20%; left: -90%; }
   .code-screen-aurora { inset: -10% -80%; filter: blur(24px); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .code-screen *, .code-screen *::before { animation: none !important; transition: none !important; }
-  .code-screen-atmosphere { transform: none; }
-}
 .code-screen[data-paused] *, .code-screen[data-paused] *::before,
 html[data-motion="still"] .code-screen *, html[data-motion="still"] .code-screen *::before {
   animation: none !important;

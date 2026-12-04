@@ -458,14 +458,3 @@ html[data-motion="still"] .project-detail-scroll {
   animation: none !important;
   transition: none !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  .gallery-card,
-  .gallery-image,
-  .gallery-progress > span,
-  .gallery-expand span,
-  .project-detail,
-  .project-detail-scroll {
-    animation: none !important;
-    transition: none !important;
-  }
-}

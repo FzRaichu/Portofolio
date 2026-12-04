@@ -168,8 +168,5 @@
   .about-curious { margin-top: 34px; }
   .about-curious-label { font-size: 12px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .about-links svg, .about-curious .disclosure-plus { transition: none; }
-}
 html[data-motion="still"] .about-links svg,
 html[data-motion="still"] .about-curious .disclosure-plus { transition: none; }

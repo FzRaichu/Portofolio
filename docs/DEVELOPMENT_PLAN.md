@@ -54,7 +54,7 @@ Keep the color, space atmosphere, and recognizable content base. Give Astra free
 
 Desktop snapping should gently settle at chapter starts; tall content must remain reachable. Use normal touch scrolling on mobile. Navigation links, browser back/forward, direct section hashes, dialogs, inputs, and the terminal must work without fighting scrolling. Do not require a wheel gesture or animation completion to reach content.
 
-Support reduced motion, WebGL unavailable, keyboard use, and low-powered devices. Limit device pixel ratio and particle counts, pause unnecessary offscreen work, and clean up GPU resources. Measure performance on the actual preview before committing to expensive effects. Admin pages prioritize clarity and speed.
+Support the visitor's manual Still view setting, WebGL unavailable, keyboard use, and low-powered devices. As requested on 4 December 2026, full animation is the default regardless of the device's reduced-motion preference. References to reduced motion below now mean the site's explicit Still view control, which stays available and persists for the browser session. Limit device pixel ratio and particle counts, pause unnecessary offscreen work, and clean up GPU resources. Measure performance on the actual preview before committing to expensive effects. Admin pages prioritize clarity and speed.
 
 ## Access flow
 

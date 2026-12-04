@@ -57,26 +57,11 @@ export function useSessionValue(key: string) {
   return [value, setValue] as const;
 }
 
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-function subscribeMotion(onChange: () => void) {
-  const query = window.matchMedia(REDUCED_MOTION_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-export function usePrefersReducedMotion() {
-  return useSyncExternalStore(
-    subscribeMotion,
-    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
-    () => true,
-  );
-}
-
 export function useMotionSetting() {
-  const reduced = usePrefersReducedMotion();
   const [choice, setChoice] = useSessionValue("portfolio_motion_paused");
-  const paused = reduced || choice === "1";
-  return { paused, reduced, toggle: () => setChoice(paused ? "0" : "1") };
+  // Full motion by default on every device; only the visitor's site toggle pauses it.
+  const paused = choice === "1";
+  return { paused, toggle: () => setChoice(paused ? "0" : "1") };
 }
 
 const SMALL_SCREEN_QUERY = "(max-width: 1023px)";

@@ -9,7 +9,7 @@ import { useMotionSetting } from "@/lib/browser-state";
 
 export function JourneyControls() {
   const { activeIndex, goToId } = useSectionNav();
-  const { paused, reduced, toggle } = useMotionSetting();
+  const { paused, toggle } = useMotionSetting();
   const pathname = usePathname();
   useEffect(() => {
     document.documentElement.dataset.motion = paused ? "still" : "full";
@@ -44,15 +44,8 @@ export function JourneyControls() {
         <button
           type="button"
           onClick={toggle}
-          disabled={reduced}
           aria-pressed={paused}
-          aria-label={
-            reduced
-              ? "Reduced motion enabled by your device"
-              : paused
-                ? "Enable animation"
-                : "Pause animation"
-          }
+          aria-label={paused ? "Enable animation" : "Pause animation"}
         >
           {paused ? <Play size={12} /> : <Pause size={12} />}
           <span>{paused ? "Still view" : "Motion on"}</span>

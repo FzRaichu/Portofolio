@@ -167,8 +167,5 @@ body:has(.site-header[data-home="true"]) .rail-mark { background: var(--space-ac
   .studio-footer-links button, .studio-footer button, .studio-footer a { font-size: 10px; gap: 7px; }
   .studio-footer-links a { min-height: 26px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .studio-portrait, .desktop-nav a.magnetic-nav-link { transform: none; transition: none; }
-}
 html[data-motion="still"] .studio-portrait,
 html[data-motion="still"] .desktop-nav a.magnetic-nav-link { transform: none; transition: none; }

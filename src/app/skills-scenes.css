@@ -153,4 +153,6 @@
 }
 @media (max-width: 370px) { .skills-back { font-size: 10px; gap: 3px; } .skills-back svg { width: 11px; } }
 @media (hover: none), (pointer: coarse) { .skills-pointer-cue { display: none; } .skills-touch-cue { display: inline; } }
-@media (prefers-reduced-motion: reduce) { .skills-stage *, .skills-stage *::before, .skills-stage *::after { animation: none !important; transition-duration: .01ms !important; } }
+html[data-motion="still"] .skills-stage *,
+html[data-motion="still"] .skills-stage *::before,
+html[data-motion="still"] .skills-stage *::after { animation: none !important; transition-duration: .01ms !important; }
