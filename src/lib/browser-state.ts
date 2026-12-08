@@ -3,6 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 const SESSION_EVENT = "portfolio:session-change";
+export const CODE_SCREEN_SEEN_KEY = "portfolio_code_screen_seen";
 const emptySubscribe = () => () => {};
 
 export function useHydrated() {

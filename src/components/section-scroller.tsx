@@ -4,6 +4,7 @@ import { useSectionNav, SECTION_IDS, type SectionId } from "@/lib/section-nav";
 import { useMotionSetting } from "@/lib/browser-state";
 import { progressAtScroll } from "@/lib/journey";
 import { chapterMotion } from "@/lib/chapter-motion";
+import { useInitialFraming } from "@/lib/use-initial-framing";
 
 export function SectionScroller({
   sections,
@@ -14,6 +15,7 @@ export function SectionScroller({
     useSectionNav();
   const { paused } = useMotionSetting();
   const containerRef = React.useRef<HTMLDivElement>(null);
+  useInitialFraming(requestIndex !== null);
   React.useEffect(() => {
     const readHash = () => {
       const id = window.location.hash.slice(1);

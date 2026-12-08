@@ -1,6 +1,14 @@
 # Portfolio checkpoint
 
-Updated: 4 December 2026.
+Updated: 8 December 2026.
+
+## Home/About initial framing — 8 December 2026
+
+- Fresh visits to the bare portfolio URL now begin at the Home/About crossover, scrolling only as far as needed to fit the complete Currently working block above the fixed status bar. Desktop retains as much of Home as the viewport allows; the single-column mobile layout prioritizes the complete work details.
+- The entrance code screen is preserved. Initial positioning waits for Skip, dialog scroll-lock release, and fonts. Reopening the gate does not reposition the page. Explicit hashes, reload/history restoration, and visitor interaction take priority; subsequent scrolling remains native.
+- Lint, explicit typecheck, all 30 existing tests, and the Webpack production build passed. Chrome verified 1592×1035, 1440×900, 1366×768, 1280×720, and 390×844: work details visible above the footer, no overflow/page errors, gate reopening, restored reload position, and Home/Projects hashes. Returning visitors, manual Still view, and scrolling back to Home passed. Desktop/mobile screenshots were reviewed locally.
+- The full-motion regression also passed both OS motion preferences on desktop/mobile: entrance canvas/CSS effects, live Three.js, manual pause/resume, reload persistence, and denied session storage. Browser fixtures and screenshots remain ignored under `private/`; `docs/Notes.txt` is excluded.
+- This change is verified locally and ready for Vercel preview/release. Production remains on the previously verified full-motion release; no deployment, DNS, environment, or database changes were made for this checkpoint.
 
 ## Completed: Day 1
 

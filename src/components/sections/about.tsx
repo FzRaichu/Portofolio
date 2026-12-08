@@ -46,7 +46,7 @@ export function About() {
                   <h3>Computer Science</h3>
                   <p className="about-current-detail">Majoring in <span>Artificial Intelligence</span></p>
                 </div>
-                <div className="about-current-item">
+                <div className="about-current-item" data-landing-anchor>
                   <p className="micro-label">Currently working</p>
                   <h3>Laboratory Assistant</h3>
                   <p className="about-current-detail">Full-time <span aria-hidden="true">/</span> <span>BINUS University</span></p>

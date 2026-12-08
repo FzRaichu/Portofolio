@@ -5,10 +5,9 @@ import { submitCode } from "@/app/actions/code";
 import { usePathname } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { useHydrated, useMotionSetting, usePageVisible, useSessionValue } from "@/lib/browser-state";
+import { CODE_SCREEN_SEEN_KEY, useHydrated, useMotionSetting, usePageVisible, useSessionValue } from "@/lib/browser-state";
 
 export const ACCESS_EVENT = "portfolio:open-access";
-const CODE_SCREEN_SEEN_KEY = "portfolio_code_screen_seen";
 
 function CodeAtmosphere({ active }: { active: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
