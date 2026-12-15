@@ -14,7 +14,7 @@ export function OwnerSessionControls() {
       const response = await fetch(all ? "/api/auth/revoke-all" : "/api/auth/logout", { method: "POST" });
       if (!response.ok) throw new Error("Couldn't sign out. Please try again.");
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- discard private client state after server-side revocation
-      window.location.assign("/?access=code");
+      window.location.assign("/");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Couldn't reach the server.");
       setPending(false);

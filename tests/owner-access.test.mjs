@@ -106,7 +106,7 @@ test("all existing private APIs reject missing sessions before touching content,
   assert.equal((await messages.DELETE(request("/api/messages/fixture-id", {}), params)).status, 401);
   assert.equal((await load("src/app/api/studio/session/route.ts").GET()).status, 401);
   assert.equal((await load("src/app/api/auth/revoke-all/route.ts").POST(request("/api/auth/revoke-all", {}))).status, 401);
-  await assert.rejects(load("src/lib/owner-access.ts").requireOwnerPage(), /REDIRECT:\/\?access=code/);
+  await assert.rejects(load("src/lib/owner-access.ts").requireOwnerPage(), /REDIRECT:\/owner\/code/);
 });
 
 test("production login marks its cookie Secure and has no public credential response", async () => {
@@ -160,12 +160,17 @@ test("code entry expires, resists tampering and cross-scope replay, rechecks the
 test("Studio proxy sends anonymous deep links to the code screen, while APIs stay 401", async () => {
   const proxy = serverModules({ env })("src/proxy.ts").proxy;
   const anonymous = (path) => ({ url: `http://localhost:3000${path}`, nextUrl: { pathname: path }, cookies: { get: () => undefined } });
-  for (const path of ["/studio", "/studio/profile"]) {
+  for (const path of ["/studio", "/studio/profile", "/owner/login"]) {
     const response = await proxy(anonymous(path));
     assert.equal(response.status, 307);
-    assert.equal(response.headers.get("location"), "http://localhost:3000/?access=code");
+    assert.equal(response.headers.get("location"), "http://localhost:3000/");
+    assert.match(response.headers.get("set-cookie"), /portfolio_open_code=[a-f0-9-]{36}/);
+    assert.match(response.headers.get("set-cookie"), /Max-Age=60/);
+    assert.match(response.headers.get("cache-control"), /no-store/);
   }
-  assert.equal((await proxy(anonymous("/api/studio/session"))).status, 401);
+  const denied = await proxy(anonymous("/api/studio/session"));
+  assert.equal(denied.status, 401);
+  assert.equal(denied.headers.get("set-cookie"), null);
 });
 
 test("authenticated mutations require same origin; private API reads are uncached", async () => {
@@ -193,6 +198,7 @@ test("logout revokes before deleting cookies; revoke-all is scoped and a storage
   assert.equal(calls[0].name, "owner_session_revoke");
   assert.equal(calls[0].body.p_token_hash, digest(token));
   assert.match(response.headers.get("set-cookie"), /Max-Age=0/i);
+  assert.match(response.headers.get("set-cookie"), /portfolio_open_code=[a-f0-9-]{36}/);
   assert.equal((await load("src/app/api/auth/revoke-all/route.ts").POST(request("/api/auth/revoke-all", {}))).status, 200);
   assert.equal(calls.at(-1).body.p_all, true);
   assert.equal(calls.at(-1).body.p_scope, env.OWNER_SESSION_SCOPE);

@@ -34,10 +34,14 @@ export function readOwnerEntryToken(token: string | undefined): string | null {
   } catch { return null; }
 }
 
-export async function hasOwnerEntry() {
-  const id = readOwnerEntryToken((await cookies()).get(OWNER_ENTRY_COOKIE)?.value);
+export async function verifyOwnerEntryToken(token: string | undefined) {
+  const id = readOwnerEntryToken(token);
   if (!id) return false;
   // Deactivated/expired/type-changed routes must also close the password step.
   try { return await isActiveOwnerRoute(id); }
   catch { return false; }
+}
+
+export async function hasOwnerEntry() {
+  return verifyOwnerEntryToken((await cookies()).get(OWNER_ENTRY_COOKIE)?.value);
 }
