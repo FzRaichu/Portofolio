@@ -105,6 +105,8 @@ test("all existing private APIs reject missing sessions before touching content,
   assert.equal((await messages.PATCH(request("/api/messages/fixture-id", {}), params)).status, 401);
   assert.equal((await messages.DELETE(request("/api/messages/fixture-id", {}), params)).status, 401);
   assert.equal((await load("src/app/api/studio/session/route.ts").GET()).status, 401);
+  assert.equal((await load("src/app/api/studio/profile/route.ts").GET()).status, 401);
+  assert.equal((await load("src/app/api/studio/profile/route.ts").PATCH(request("/api/studio/profile", { version: 1, patch: { name: "changed" } }))).status, 401);
   assert.equal((await load("src/app/api/auth/revoke-all/route.ts").POST(request("/api/auth/revoke-all", {}))).status, 401);
   await assert.rejects(load("src/lib/owner-access.ts").requireOwnerPage(), /REDIRECT:\/owner\/code/);
 });

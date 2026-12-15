@@ -8,7 +8,11 @@ export default async function StudioPage() {
     <section className="mx-auto flex min-h-svh w-full max-w-3xl flex-col justify-center px-6 py-28">
       <p className="mb-3 font-mono text-xs uppercase tracking-[0.24em] text-muted-foreground">Owner workspace</p>
       <h1 className="mb-4 text-5xl font-semibold tracking-tight">Studio</h1>
-      <p className="mb-8 max-w-lg leading-7 text-muted-foreground">You are signed in. Your editing workspace is next; profile, skills, projects and gift editors will appear here as they are ready.</p>
+      <p className="mb-8 max-w-lg leading-7 text-muted-foreground">Manage your portfolio from one private workspace.</p>
+      <Link href="/studio/profile" className="mb-8 block rounded-2xl border border-border p-6 transition-colors hover:bg-muted/30">
+        <h2 className="mb-2 text-xl font-medium">Profile &amp; About <span aria-hidden="true">↗</span></h2>
+        <p className="text-sm leading-6 text-muted-foreground">Edit your name, biography, location, education and current work.</p>
+      </Link>
       <div className="mb-8 rounded-2xl border border-border p-6">
         <h2 className="mb-2 font-medium">Session access</h2>
         <p className="mb-5 text-sm leading-6 text-muted-foreground">Your session lasts up to 24 hours and ends after 30 minutes without activity.</p>

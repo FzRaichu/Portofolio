@@ -24,6 +24,9 @@ export function serverModules({ env = {}, mocks = {}, cookie, clock = Date } = {
         if (id === "server-only") return {};
         if (id === "crypto") return crypto;
         if (id === "next/server") return { NextResponse };
+        if (id === "next/cache") return { revalidateTag() {}, revalidatePath() {} };
+        if (id === "react") return { cache: (fn) => fn };
+        if (id === "@upstash/redis") return { Redis: class { constructor() { throw new Error("Unexpected Redis access"); } } };
         if (id === "next/headers") return { cookies: async () => ({ get: (name) => {
           const value = typeof cookie === "string" ? cookie : cookie?.[name];
           return value ? { value } : undefined;

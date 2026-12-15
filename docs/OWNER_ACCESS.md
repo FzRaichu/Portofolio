@@ -1,6 +1,6 @@
 # Local owner access — checkpoint 2
 
-The current checkpoint provides login, a protected Studio landing page, and session controls. Content editors, code/gift management and the inbox migration remain separate checkpoints. Portfolio inline editing is disabled.
+Studio now provides login/session controls and the Profile & About editor at `/studio/profile`. Contact editing, skills/projects CRUD, code/gift management and the inbox migration remain separate features. Portfolio inline editing is disabled. See [PROFILE_EDITOR.md](PROFILE_EDITOR.md) for content storage, caching and editing behavior.
 
 ## Run locally
 
@@ -51,7 +51,7 @@ If locked out, run the hidden local password command, restart and log in again. 
 - Legacy signed owner cookies, public gift cookies and malformed tokens never authorize owner access. A database/configuration failure denies private access.
 - Login has atomic database limits of 5 attempts per IP and 30 per environment scope per five-minute window, before expensive password verification. Attempts include successful and malformed submissions. Local requests deliberately share one IP bucket; forwarded IP headers are trusted only on Vercel. Response 429 includes Retry-After. The separate existing code-entry limiter still uses Redis or a per-process fallback.
 - Proxy protects the entire `/studio/**` and `/api/studio/**` namespace. Page/data-layer/API checks also enforce ownership; hiding controls is not the security boundary. Cookie-authenticated mutations, login and logout require an exact permitted Origin. Public portfolio content reads and contact submission stay public.
-- Existing profile/messages APIs and `/inbox` use the new owner guard. Their content storage is still the previous Redis implementation until checkpoints 3/5. Do not interpret an empty inbox or static portfolio defaults as a completed Supabase content migration.
+- Existing profile/messages APIs and `/inbox` use the new owner guard. Profile content now uses Supabase with public data caching; inbox messages still use the previous Redis implementation until checkpoint 5. The legacy profile PATCH delegates to the same versioned Profile & About handler. Do not interpret an empty inbox as a completed Supabase inbox migration.
 - Public artwork remains separate: placeholder cookies never read `gift_pages` or grant a private gift session. Recipient/PIN private gifts remain checkpoint 4.
 
 ## Verification and release boundary
