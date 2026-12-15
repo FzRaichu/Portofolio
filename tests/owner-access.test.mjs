@@ -61,6 +61,7 @@ test("login rate limits before hashing, validates bounded input, handles failure
   let hashes = 0;
   const rpc = async (name) => { if (fail) throw new Error("unavailable"); return name === "owner_login_attempt" ? allowed : true; };
   const load = serverModules({ env, mocks: {
+    "@/lib/owner-entry": { hasOwnerEntry: async () => true, OWNER_ENTRY_COOKIE: "portfolio_owner_entry_v1" },
     "@/lib/owner-db": { ownerRpc: rpc },
     "@/lib/owner-password.mjs": { isOwnerPasswordHash, verifyOwnerPassword: async (value, hash) => { hashes++; return verifyOwnerPassword(value, hash); } },
   } });
@@ -86,6 +87,7 @@ test("login rate limits before hashing, validates bounded input, handles failure
   assert.match(cookie, /HttpOnly/i);
   assert.match(cookie, /SameSite=strict/i);
   assert.match(cookie, /Max-Age=86400/i);
+  assert.match(cookie, /portfolio_owner_entry_v1=;[^,]*Max-Age=0/i);
   assert.ok(!cookie.includes(fixturePassword));
   fail = true;
   assert.equal((await POST(request("/api/auth/login", { password: fixturePassword }))).status, 503);
@@ -104,11 +106,12 @@ test("all existing private APIs reject missing sessions before touching content,
   assert.equal((await messages.DELETE(request("/api/messages/fixture-id", {}), params)).status, 401);
   assert.equal((await load("src/app/api/studio/session/route.ts").GET()).status, 401);
   assert.equal((await load("src/app/api/auth/revoke-all/route.ts").POST(request("/api/auth/revoke-all", {}))).status, 401);
-  await assert.rejects(load("src/lib/owner-access.ts").requireOwnerPage(), /REDIRECT:\/owner\/login/);
+  await assert.rejects(load("src/lib/owner-access.ts").requireOwnerPage(), /REDIRECT:\/\?access=code/);
 });
 
 test("production login marks its cookie Secure and has no public credential response", async () => {
   const load = serverModules({ env: { ...env, NODE_ENV: "production", OWNER_APP_ORIGIN: "http://localhost:3000" }, mocks: {
+    "@/lib/owner-entry": { hasOwnerEntry: async () => true, OWNER_ENTRY_COOKIE: "portfolio_owner_entry_v1" },
     "@/lib/owner-db": { ownerRpc: async () => true },
     "@/lib/owner-password.mjs": { isOwnerPasswordHash, verifyOwnerPassword: async () => true },
   } });
@@ -116,6 +119,53 @@ test("production login marks its cookie Secure and has no public credential resp
   assert.equal(response.status, 200);
   assert.match(response.headers.get("set-cookie"), /; Secure;/i);
   assert.deepEqual(await response.json(), { ok: true });
+});
+
+test("password submissions without a valid code entry are blocked before rate-limit/storage/hash work", async () => {
+  const load = serverModules({ env, mocks: {
+    "@/lib/owner-db": { ownerRpc: async () => assert.fail("storage called before code entry") },
+    "@/lib/owner-password.mjs": { isOwnerPasswordHash, verifyOwnerPassword: async () => assert.fail("password checked before code entry") },
+  } });
+  const response = await load("src/app/api/auth/login/route.ts").POST(request("/api/auth/login", { password: fixturePassword }));
+  assert.equal(response.status, 403);
+  assert.match((await response.json()).error, /owner code first/);
+  assert.equal(response.headers.get("set-cookie"), null);
+});
+
+test("code entry expires, resists tampering and cross-scope replay, rechecks the route, and never authorizes Studio", async () => {
+  let now = Date.now();
+  class Clock extends Date { static now() { return now; } }
+  let active = true;
+  const routeId = "12345678-1234-1234-1234-123456789abc";
+  const entryEnv = { ...env, SESSION_SECRET: "entry-test-secret" };
+  const mocks = { "@/lib/code-routes": { isActiveOwnerRoute: async (id) => { assert.equal(id, routeId); return active; } } };
+  const load = serverModules({ env: entryEnv, mocks, clock: Clock });
+  const entry = load("src/lib/owner-entry.ts");
+  const ticket = entry.createOwnerEntryToken(routeId);
+  assert.equal(entry.readOwnerEntryToken(ticket), routeId);
+  for (const bad of [token, "legacy.signed", ticket + ".extra", ticket.replace(routeId, routeId.replace("abc", "abd")), undefined]) {
+    assert.equal(entry.readOwnerEntryToken(bad), null);
+  }
+  assert.equal(await load("src/lib/session.ts").verifySessionToken(ticket), false);
+  const withCookie = serverModules({ env: entryEnv, mocks, cookie: { [entry.OWNER_ENTRY_COOKIE]: ticket }, clock: Clock })("src/lib/owner-entry.ts");
+  assert.equal(await withCookie.hasOwnerEntry(), true);
+  active = false;
+  assert.equal(await withCookie.hasOwnerEntry(), false);
+  const otherScope = serverModules({ env: { ...entryEnv, OWNER_SESSION_SCOPE: "other-scope" }, mocks, clock: Clock })("src/lib/owner-entry.ts");
+  assert.equal(otherScope.readOwnerEntryToken(ticket), null);
+  now += entry.OWNER_ENTRY_MAX_AGE * 1000;
+  assert.equal(entry.readOwnerEntryToken(ticket), null);
+});
+
+test("Studio proxy sends anonymous deep links to the code screen, while APIs stay 401", async () => {
+  const proxy = serverModules({ env })("src/proxy.ts").proxy;
+  const anonymous = (path) => ({ url: `http://localhost:3000${path}`, nextUrl: { pathname: path }, cookies: { get: () => undefined } });
+  for (const path of ["/studio", "/studio/profile"]) {
+    const response = await proxy(anonymous(path));
+    assert.equal(response.status, 307);
+    assert.equal(response.headers.get("location"), "http://localhost:3000/?access=code");
+  }
+  assert.equal((await proxy(anonymous("/api/studio/session"))).status, 401);
 });
 
 test("authenticated mutations require same origin; private API reads are uncached", async () => {

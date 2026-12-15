@@ -2,13 +2,14 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { isSameOrigin } from "@/lib/owner-access";
 import { LEGACY_SESSION_COOKIE, revokeSession, SESSION_COOKIE } from "@/lib/session";
+import { OWNER_ENTRY_COOKIE } from "@/lib/owner-entry";
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   try {
     await revokeSession((await cookies()).get(SESSION_COOKIE)?.value);
     const res = NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
-    for (const name of [SESSION_COOKIE, LEGACY_SESSION_COOKIE]) {
+    for (const name of [SESSION_COOKIE, LEGACY_SESSION_COOKIE, OWNER_ENTRY_COOKIE]) {
       res.cookies.set(name, "", { path: "/", httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", maxAge: 0 });
     }
     return res;

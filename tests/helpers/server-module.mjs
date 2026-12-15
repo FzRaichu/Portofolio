@@ -6,7 +6,7 @@ import { NextResponse } from "next/server.js";
 import * as password from "../../src/lib/owner-password.mjs";
 
 /** Isolated real modules with only framework/storage boundaries replaced. */
-export function serverModules({ env = {}, mocks = {}, cookie } = {}) {
+export function serverModules({ env = {}, mocks = {}, cookie, clock = Date } = {}) {
   const cache = new Map();
   function load(file) {
     if (cache.has(file)) return cache.get(file);
@@ -16,7 +16,7 @@ export function serverModules({ env = {}, mocks = {}, cookie } = {}) {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
     }).outputText;
     vm.runInNewContext(code, {
-      exports, Buffer, URL, URLSearchParams, AbortSignal, Date, Request, Response,
+      exports, Buffer, URL, URLSearchParams, AbortSignal, Date: clock, Request, Response,
       fetch: mocks.fetch || (() => { throw new Error("Unexpected network request"); }),
       process: { env },
       require(id) {
@@ -24,7 +24,10 @@ export function serverModules({ env = {}, mocks = {}, cookie } = {}) {
         if (id === "server-only") return {};
         if (id === "crypto") return crypto;
         if (id === "next/server") return { NextResponse };
-        if (id === "next/headers") return { cookies: async () => ({ get: () => cookie ? { value: cookie } : undefined }) };
+        if (id === "next/headers") return { cookies: async () => ({ get: (name) => {
+          const value = typeof cookie === "string" ? cookie : cookie?.[name];
+          return value ? { value } : undefined;
+        } }) };
         if (id === "next/navigation") return { redirect: (to) => { throw new Error(`REDIRECT:${to}`); } };
         if (id === "@/lib/owner-password.mjs") return password;
         if (id.startsWith("@/")) return load(`src/${id.slice(2)}.ts`);

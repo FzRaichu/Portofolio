@@ -16,6 +16,7 @@ function load(file, { mocks = {}, env = {}, fetch = globalThis.fetch, clock = Da
       if (id === "server-only") return {};
       if (id === "crypto") return crypto;
       if (Object.hasOwn(mocks, id)) return mocks[id];
+      if (id === "@/lib/owner-entry") return {};
       throw new Error(`Unexpected dependency ${id}`);
     },
   });
@@ -65,11 +66,12 @@ test("unsafe stored URLs never grant access; owner routes open only the password
   for (const destination_url of ["http://example.com", "javascript:alert(1)", "//example.com", "https://", "https://user:pass@example.com", "https://example.com/ bad", null]) {
     assert.equal((await resolver([{ ...active, destination_url }])("ABC123")).destination, undefined);
   }
-  const owner = { ...active, type: "owner", destination_url: null };
+  const owner = { ...active, id: "12345678-1234-1234-1234-123456789abc", type: "owner", destination_url: null };
   for (const code of ["FER", "fer", " FeR "]) {
     const result = await resolver([owner])(code);
     assert.equal(result.destination, "/owner/login");
     assert.equal(result.giftRouteId, undefined);
+    assert.equal(result.ownerRouteId, owner.id);
   }
   assert.equal((await resolver([{ ...owner, destination_url: "https://evil.test" }])("FER")).destination, undefined);
   for (const type of ["other"]) {
@@ -109,6 +111,27 @@ test("server action redirects only to the resolver's stored URL and rate-limits 
   input = undefined;
   assert.match((await submit({}, form)).message, /Too many attempts/);
   assert.equal(input, undefined);
+});
+
+test("owner code action issues only a temporary password-step cookie, never an owner session", async () => {
+  const issued = [];
+  const routeId = "12345678-1234-1234-1234-123456789abc";
+  const submit = load("src/app/actions/code.ts", { env: { NODE_ENV: "production" }, mocks: {
+    "next/headers": { headers: async () => new Headers(), cookies: async () => ({ set: (...args) => issued.push(args) }) },
+    "next/navigation": { redirect: (url) => { throw new Error(`REDIRECT:${url}`); } },
+    "@/lib/code-rate-limit": { allowCodeAttempt: async () => true },
+    "@/lib/code-routes": { resolveCode: async () => ({ destination: "/owner/login", ownerRouteId: routeId }) },
+    "@/lib/gift-placeholder": {},
+    "@/lib/owner-entry": { OWNER_ENTRY_COOKIE: "portfolio_owner_entry_v1", OWNER_ENTRY_MAX_AGE: 600,
+      createOwnerEntryToken: (id) => { assert.equal(id, routeId); return "signed-entry-only"; } },
+  } }).submitCode;
+  await assert.rejects(submit({}, new FormData()), /REDIRECT:\/owner\/login/);
+  assert.equal(issued.length, 1);
+  assert.equal(issued[0][0], "portfolio_owner_entry_v1");
+  assert.equal(issued[0][2].maxAge, 600);
+  assert.equal(issued[0][2].httpOnly, true);
+  assert.equal(issued[0][2].secure, true);
+  assert.equal(issued[0][2].sameSite, "strict");
 });
 
 const giftId = "12345678-1234-1234-1234-123456789abc";

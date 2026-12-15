@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitCode } from "@/app/actions/code";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { CODE_SCREEN_SEEN_KEY, useHydrated, useMotionSetting, usePageVisible, useSessionValue } from "@/lib/browser-state";
@@ -199,6 +199,9 @@ function CodeAtmosphere({ active }: { active: boolean }) {
 
 export function LandingGate() {
   const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const forceCode = pathname === "/" && searchParams.get("access") === "code";
   const hydrated = useHydrated();
   const { paused } = useMotionSetting();
   const [seen, setSeen] = useSessionValue(CODE_SCREEN_SEEN_KEY);
@@ -206,7 +209,7 @@ export function LandingGate() {
   const [code, setCode] = useState("");
   const [state, formAction, pending] = useActionState(submitCode, { message: "" });
   const [edited, setEdited] = useState(true);
-  const open = requestedPath === pathname || (hydrated && pathname === "/" && seen !== "1");
+  const open = requestedPath === pathname || (hydrated && pathname === "/" && (forceCode || seen !== "1"));
 
   useEffect(() => {
     const show = () => {
@@ -219,6 +222,7 @@ export function LandingGate() {
   }, [pathname]);
 
   const close = () => {
+    if (forceCode) router.replace("/", { scroll: false });
     setSeen("1");
     setRequestedPath(null);
     setCode("");

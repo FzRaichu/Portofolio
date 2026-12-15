@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
@@ -64,7 +65,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <EditModeProvider isOwner={false} initialContent={content}>
                 <SectionNavProvider>
                   <StarfieldMount />
-                  <LandingGate key={giftRevision} />
+                  <Suspense fallback={null}><LandingGate key={giftRevision} /></Suspense>
                   <CommandPalette />
                   <Nav />
                   <main id="main-content" tabIndex={-1} className="flex-1">

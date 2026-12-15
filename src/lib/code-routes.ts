@@ -3,9 +3,15 @@ import "server-only";
 const UNAVAILABLE = "Code not recognized, inactive, or expired. Please check it and try again.";
 const RETRY = "Code access is temporarily unavailable. Please try again later.";
 
-type Resolution = { destination: string; giftRouteId?: string; message?: never } | { message: string; destination?: never; giftRouteId?: never };
+type Resolution = { destination: string; giftRouteId?: string; ownerRouteId?: string; message?: never } | { message: string; destination?: never; giftRouteId?: never; ownerRouteId?: never };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function isActiveOwnerRoute(id: string): Promise<boolean> {
+  if (!UUID.test(id)) return false;
+  const route = await lookupRoute("id", id);
+  return !!route && route.type === "owner" && route.destination_url === null;
+}
 
 /** Public artwork only. This must never fetch gift_pages or authorize private content. */
 export async function getGiftPlaceholder(id: string) {
@@ -63,8 +69,8 @@ export async function resolveCode(input: unknown): Promise<Resolution> {
     }
     // Owner codes open a public password step; they never create sessions.
     if (route.type === "owner") {
-      if (route.destination_url !== null) return { message: RETRY };
-      return { destination: "/owner/login" };
+      if (typeof route.id !== "string" || !UUID.test(route.id) || route.destination_url !== null) return { message: RETRY };
+      return { destination: "/owner/login", ownerRouteId: route.id };
     }
     if (route.type !== "hyperlink") return { message: "This code's access flow is not available yet. You can still explore the portfolio." };
     if (typeof route.destination_url !== "string" || route.destination_url.length > 2048 ||

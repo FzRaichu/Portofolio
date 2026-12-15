@@ -4,9 +4,11 @@ import { createSessionToken, credentialVersion, getOwnerPasswordHash, LEGACY_SES
 import { ownerRpc } from "@/lib/owner-db";
 import { isSameOrigin } from "@/lib/owner-access";
 import { verifyOwnerPassword } from "@/lib/owner-password.mjs";
+import { hasOwnerEntry, OWNER_ENTRY_COOKIE } from "@/lib/owner-entry";
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  if (!(await hasOwnerEntry())) return NextResponse.json({ error: "Enter your owner code first." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   try {
     const scope = ownerScope();
     credentialVersion();
@@ -50,6 +52,7 @@ export async function POST(request: Request) {
       httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", maxAge: SESSION_MAX_AGE_SECONDS,
     });
     res.cookies.set(LEGACY_SESSION_COOKIE, "", { path: "/", maxAge: 0 });
+    res.cookies.set(OWNER_ENTRY_COOKIE, "", { path: "/", httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", maxAge: 0 });
     return res;
   } catch {
     return NextResponse.json({ error: "Login is temporarily unavailable. Please try again." }, { status: 503, headers: { "Cache-Control": "no-store" } });

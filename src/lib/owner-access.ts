@@ -9,7 +9,7 @@ export async function hasOwnerSession() {
 }
 
 export async function requireOwnerPage() {
-  if (!(await hasOwnerSession())) redirect("/owner/login");
+  if (!(await hasOwnerSession())) redirect("/?access=code");
 }
 
 export function isSameOrigin(request: Request): boolean {

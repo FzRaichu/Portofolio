@@ -10,7 +10,9 @@ From this checkout, run:
 node node_modules/next/dist/bin/next dev --webpack --port 3001
 ```
 
-Open http://localhost:3001, submit `FER` (any letter case), then enter the owner password. The code only opens `/owner/login`; it grants no owner access. Direct visits to that login page are also allowed. `/studio` requires a valid server-side session.
+Open http://localhost:3001, submit `FER` (any letter case), then enter the owner password. The code only permits the password step; it grants no owner access. Without an owner session, direct `/studio` visits return to `/?access=code`, which reopens the code screen even if previously skipped. Direct `/owner/login` visits also return there unless a valid code-entry cookie is present. `/studio` still requires a valid server-side owner session.
+
+Successful code entry creates a separate signed, HttpOnly, SameSite=Strict cookie lasting 10 minutes, bound to the route, environment scope and current credential fingerprint. The password page and login API check it and recheck the active/unexpired owner route. It never passes the Studio/session guard. Missing, expired, tampered or unavailable entry verification blocks password submission. Successful login and logout clear this cookie; logout returns to the code screen. Already authenticated owners may continue visiting Studio without entering FER again until their owner session expires or is revoked.
 
 The local environment is configured for port 3001 because port 3000 was already in use. Keep the browser URL's origin equal to `OWNER_APP_ORIGIN`. If you change the port, update that setting privately and restart. Do not stop another session's server to free a port.
 

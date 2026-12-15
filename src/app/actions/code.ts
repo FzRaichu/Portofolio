@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { resolveCode } from "@/lib/code-routes";
 import { allowCodeAttempt } from "@/lib/code-rate-limit";
 import { createGiftPlaceholderToken, GIFT_COOKIE, GIFT_MAX_AGE } from "@/lib/gift-placeholder";
+import { createOwnerEntryToken, OWNER_ENTRY_COOKIE, OWNER_ENTRY_MAX_AGE } from "@/lib/owner-entry";
 
 export async function submitCode(_previous: { message: string }, formData: FormData): Promise<{ message: string }> {
   const requestHeaders = await headers();
@@ -15,6 +16,16 @@ export async function submitCode(_previous: { message: string }, formData: FormD
   if (!(await allowCodeAttempt(identity))) return { message: "Too many attempts. Please wait a minute and try again." };
   const result = await resolveCode(formData.get("code"));
   if (result.message !== undefined) return { message: result.message };
+  if (result.ownerRouteId) {
+    try {
+      (await cookies()).set(OWNER_ENTRY_COOKIE, createOwnerEntryToken(result.ownerRouteId), {
+        httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict",
+        path: "/", maxAge: OWNER_ENTRY_MAX_AGE,
+      });
+    } catch {
+      return { message: "Code access is temporarily unavailable. Please try again later." };
+    }
+  }
   if (result.giftRouteId) {
     try {
       const token = createGiftPlaceholderToken(result.giftRouteId);

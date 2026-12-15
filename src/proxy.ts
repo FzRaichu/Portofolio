@@ -4,7 +4,7 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 export async function proxy(request: NextRequest) {
   if (!(await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value))) {
     if (request.nextUrl.pathname.startsWith("/api/")) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
-    return NextResponse.redirect(new URL("/owner/login", request.url));
+    return NextResponse.redirect(new URL("/?access=code", request.url));
   }
   const response = NextResponse.next();
   response.headers.set("Cache-Control", "private, no-store");
