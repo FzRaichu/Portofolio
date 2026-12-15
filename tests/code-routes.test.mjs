@@ -61,11 +61,18 @@ test("input cannot inject filters or supply a destination", async () => {
   assert.equal(requests, 0);
 });
 
-test("unsafe stored URLs and unavailable owner flows never grant access", async () => {
+test("unsafe stored URLs never grant access; owner routes open only the password step", async () => {
   for (const destination_url of ["http://example.com", "javascript:alert(1)", "//example.com", "https://", "https://user:pass@example.com", "https://example.com/ bad", null]) {
     assert.equal((await resolver([{ ...active, destination_url }])("ABC123")).destination, undefined);
   }
-  for (const type of ["owner", "other"]) {
+  const owner = { ...active, type: "owner", destination_url: null };
+  for (const code of ["FER", "fer", " FeR "]) {
+    const result = await resolver([owner])(code);
+    assert.equal(result.destination, "/owner/login");
+    assert.equal(result.giftRouteId, undefined);
+  }
+  assert.equal((await resolver([{ ...owner, destination_url: "https://evil.test" }])("FER")).destination, undefined);
+  for (const type of ["other"]) {
     const result = await resolver([{ ...active, type }])("ABC123");
     assert.equal(result.destination, undefined);
     assert.match(result.message, /not available yet/);
@@ -151,14 +158,12 @@ test("placeholder token resists tampering, expires, and cannot grant an owner se
   class Clock extends Date { static now() { return now; } }
   const options = { env: { SESSION_SECRET: "test-only-secret" }, clock: Clock };
   const { createGiftPlaceholderToken, readGiftPlaceholderToken } = load("src/lib/gift-placeholder.ts", options);
-  const { createSessionToken, verifySessionToken } = load("src/lib/session.ts", options);
   const token = createGiftPlaceholderToken(giftId);
   assert.equal(readGiftPlaceholderToken(token), giftId);
   assert.equal(readGiftPlaceholderToken(token.replace(giftId, giftId.replace("abc", "abd"))), null);
   assert.equal(readGiftPlaceholderToken(token + ".extra"), null);
   assert.equal(readGiftPlaceholderToken(undefined), null);
-  assert.equal(verifySessionToken(token), false);
-  assert.equal(readGiftPlaceholderToken(createSessionToken()), null);
+  assert.equal(readGiftPlaceholderToken(`owner_v2_${"a".repeat(43)}`), null);
   now += 900001;
   assert.equal(readGiftPlaceholderToken(token), null);
 });

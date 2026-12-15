@@ -61,7 +61,11 @@ export async function resolveCode(input: unknown): Promise<Resolution> {
       if (typeof route.id !== "string" || !UUID.test(route.id) || route.destination_url !== null) return { message: RETRY };
       return { destination: "/birthday", giftRouteId: route.id };
     }
-    // Owner codes never create sessions.
+    // Owner codes open a public password step; they never create sessions.
+    if (route.type === "owner") {
+      if (route.destination_url !== null) return { message: RETRY };
+      return { destination: "/owner/login" };
+    }
     if (route.type !== "hyperlink") return { message: "This code's access flow is not available yet. You can still explore the portfolio." };
     if (typeof route.destination_url !== "string" || route.destination_url.length > 2048 ||
       /\s/.test(route.destination_url) || !/^https:\/\//i.test(route.destination_url)) return { message: RETRY };

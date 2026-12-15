@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { getSiteContent, saveSiteContent } from "@/lib/kv";
 import { EDITABLE_FIELDS, validateContentField, type SiteContent } from "@/lib/site-content";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
+import { ownerApiGuard } from "@/lib/owner-access";
 
 export async function GET() {
   const content = await getSiteContent();
@@ -10,11 +9,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE)?.value;
-  if (!verifySessionToken(token)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = await ownerApiGuard(request);
+  if (denied) return denied;
 
   let body: unknown;
   try {

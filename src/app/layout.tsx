@@ -6,13 +6,11 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Nav } from "@/components/nav";
 import { CommandPalette } from "@/components/command-palette";
-import { EditToggle } from "@/components/edit-toggle";
 import { LandingGate } from "@/components/landing-gate";
 import { StarfieldMount } from "@/components/three/starfield-mount";
 import { EditModeProvider } from "@/lib/edit-mode";
 import { getSiteContent } from "@/lib/kv";
 import { SectionNavProvider } from "@/lib/section-nav";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { GIFT_COOKIE } from "@/lib/gift-placeholder";
 import { VisitorProvider } from "@/lib/visitor";
 import { JourneyControls } from "@/components/journey-controls";
@@ -37,7 +35,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const cookieStore = await cookies();
-  const isOwner = verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
   // Reset a submitted dialog even when another gift opens the same pathname.
   // Only the expiry revision becomes a React key, never the signed token.
   const giftRevision = cookieStore.get(GIFT_COOKIE)?.value.split(".")[1] ?? "public";
@@ -64,7 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           <TooltipProvider>
             <VisitorProvider>
-              <EditModeProvider isOwner={isOwner} initialContent={content}>
+              <EditModeProvider isOwner={false} initialContent={content}>
                 <SectionNavProvider>
                   <StarfieldMount />
                   <LandingGate key={giftRevision} />
@@ -73,7 +70,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   <main id="main-content" tabIndex={-1} className="flex-1">
                     {children}
                   </main>
-                  <EditToggle />
                   <JourneyControls />
                 </SectionNavProvider>
               </EditModeProvider>

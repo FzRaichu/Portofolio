@@ -1,0 +1,57 @@
+# Local owner access — checkpoint 2
+
+The current checkpoint provides login, a protected Studio landing page, and session controls. Content editors, code/gift management and the inbox migration remain separate checkpoints. Portfolio inline editing is disabled.
+
+## Run locally
+
+From this checkout, run:
+
+```powershell
+node node_modules/next/dist/bin/next dev --webpack --port 3001
+```
+
+Open http://localhost:3001, submit `FER` (any letter case), then enter the owner password. The code only opens `/owner/login`; it grants no owner access. Direct visits to that login page are also allowed. `/studio` requires a valid server-side session.
+
+The local environment is configured for port 3001 because port 3000 was already in use. Keep the browser URL's origin equal to `OWNER_APP_ORIGIN`. If you change the port, update that setting privately and restart. Do not stop another session's server to free a port.
+
+Local pages require the configured hosted Supabase connection; there is no in-memory authentication fallback. The additive `owner_access` migration has been applied to the connected database. No application or Vercel environment was deployed/changed by this checkpoint. Existing production code still treats owner routes as not ready.
+
+## Password and environment setup
+
+Never put passwords, hashes, database keys or session tokens in source, chat, screenshots or commits. The configured local hash is in ignored `.env.local`. To set or rotate it privately, use an interactive terminal:
+
+```powershell
+npm run owner:password
+```
+
+The command asks twice with hidden input and writes only a salted scrypt hash, base64-wrapped, to `OWNER_PASSWORD_HASH_B64` in `.env.local`. It never prints the password/hash. Scrypt uses N=131072, r=8, p=1, a random 128-bit salt and a 64-byte key. Passwords must have at least 10 characters and at most 256 UTF-8 bytes. Base64 avoids environment-variable dollar expansion; it is not encryption.
+
+Restart the server after rotation. Each session is tied to a fingerprint of the configured hash, so the previous hash's sessions are rejected immediately by the restarted application. Existing legacy bcrypt settings are no longer used by this checkout. The old signing secret remains necessary for public gift placeholders only.
+
+Required server-only settings (empty names are documented in `.env.example`):
+
+- `SUPABASE_URL`, `SUPABASE_SECRET_KEY`: private server connection; never expose with NEXT_PUBLIC.
+- `OWNER_PASSWORD_HASH_B64`: generated privately as above.
+- `OWNER_SESSION_SCOPE`: unique to the environment. Local, preview and production must use different scopes. Prefer a unique preview scope per deployment. Production refuses to create/check sessions without an explicit scope.
+- `OWNER_APP_ORIGIN`: exact origin without trailing slash, e.g. `http://localhost:3001`. Production mutations refuse access without it.
+- `SESSION_SECRET`: existing public gift placeholder signing key; does not authenticate owner sessions.
+
+For a future preview/production release, install the hash directly in Vercel's server-only sensitive environment settings and set the correct origin/scope there. This has not been done. An application rebuild/restart is required to activate changed environment settings.
+
+If locked out, run the hidden local password command, restart and log in again. For a future hosted environment, generate the hash privately and replace it in the provider's private environment UI before a separately authorized release. Do not weaken the session checks or create a code-only bypass.
+
+## Session and access behavior
+
+- The cookie contains a random opaque token; Supabase stores only its SHA-256 digest. Maximum age is 24 hours, with a 30-minute inactivity limit checked against database time. Authorized requests update last activity; there is no background keep-alive. The cookie is HttpOnly, SameSite=Strict, path `/`, and Secure in production.
+- Sign out revokes the current token in Supabase before clearing cookies. On storage failure, the UI reports failure and lets you retry. Sign out all sessions revokes every owner session in the current environment's scope, including the authorizing session; other environments remain isolated.
+- Legacy signed owner cookies, public gift cookies and malformed tokens never authorize owner access. A database/configuration failure denies private access.
+- Login has atomic database limits of 5 attempts per IP and 30 per environment scope per five-minute window, before expensive password verification. Attempts include successful and malformed submissions. Local requests deliberately share one IP bucket; forwarded IP headers are trusted only on Vercel. Response 429 includes Retry-After. The separate existing code-entry limiter still uses Redis or a per-process fallback.
+- Proxy protects the entire `/studio/**` and `/api/studio/**` namespace. Page/data-layer/API checks also enforce ownership; hiding controls is not the security boundary. Cookie-authenticated mutations, login and logout require an exact permitted Origin. Public portfolio content reads and contact submission stay public.
+- Existing profile/messages APIs and `/inbox` use the new owner guard. Their content storage is still the previous Redis implementation until checkpoints 3/5. Do not interpret an empty inbox or static portfolio defaults as a completed Supabase content migration.
+- Public artwork remains separate: placeholder cookies never read `gift_pages` or grant a private gift session. Recipient/PIN private gifts remain checkpoint 4.
+
+## Verification and release boundary
+
+Run `npm run lint`, `npm run typecheck`, `npm test`, and `node node_modules/next/dist/bin/next build --webpack`. Authentication tests isolate framework/storage boundaries and never use real passwords or email/Redis data. Direct database assertions and local HTTP/browser checks are recorded in `docs/PROGRESS.md`.
+
+Do not push or deploy merely to test this checkpoint: a push may trigger a Vercel Preview. The current work is intended for local review first. Use the repository Git workflow and explicit paths when staging; keep `docs/Notes.txt`, environment files and private session artifacts excluded.

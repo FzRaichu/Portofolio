@@ -1,13 +1,9 @@
-import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
 import { InboxView } from "@/components/inbox-view";
 import { getMessages } from "@/lib/messages";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
+import { requireOwnerPage } from "@/lib/owner-access";
 
 export default async function InboxPage() {
-  const cookieStore = await cookies();
-  const isOwner = verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
-  if (!isOwner) notFound();
+  await requireOwnerPage();
 
   const messages = await getMessages();
 
