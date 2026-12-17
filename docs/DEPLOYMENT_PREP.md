@@ -1,8 +1,18 @@
 # Deployment preparation
 
-Updated: 4 December 2026. Includes the latest production redeployment and domain verification.
+Updated: 17 December 2026. The release below supersedes the historical preparation notes.
 
-## Current checkpoint
+## Current production release — 17 December 2026
+
+- [ferciano.dev](https://ferciano.dev) serves READY production deployment `dpl_7K3AJcuNXMYDY2Tf7DdRVhMBz3Qz`, immutable URL `https://ferciano-portfolio-fyqupi4x3-fz-raichu.vercel.app`, exact commit `100e65bd76e93ce0d34102b8ec682cf74e3cf14a` from `codex/day-04-owner-access`, runtime region `sin1`. This releases owner login/sessions, clean FER entry, Profile & About editing and private Quick Transfer. Previous production deployment `dpl_7Xs5hPCyz4mTxEdZDwQfW4MNencn` remains the rollback reference.
+- Branch is pushed; [draft PR #1](https://github.com/FzRaichu/Portofolio/pull/1) is stacked on `codex/code-hyperlink`. `main` remains the older baseline. Git automation is still unconnected; deployments use exact reviewed commits. A later documentation-only commit records verification without changing the deployed application.
+- Production uses `OWNER_APP_ORIGIN=https://ferciano.dev`, `OWNER_SESSION_SCOPE=ferciano-production`, `SITE_CONTENT_SCOPE=production`, and the current owner hash in sensitive `OWNER_PASSWORD_HASH_B64`. Preview uses separate scopes. Main Supabase/server secrets remain sensitive; no local Quick Transfer override or private fixture was uploaded. HTTPS/www redirects and existing DNS/protection settings were preserved.
+- Owner explicitly approved hosted private transfer storage, Vault configuration and irreversible scheduled 24-hour/replacement deletion after automatic review requested that specific approval. Hosted migration `20261217030402_quick_transfer` corresponds to checked-in `20261217022156_quick_transfer.sql`. Dedicated bucket `quick-transfer-private` is private, 25 MiB, application/octet-stream only. Cleanup job is active every minute; Vault stores its configuration privately. No auth/profile migration was rerun.
+- GitHub CI passes after generating Next route types before standalone typecheck. Protected preview `dpl_GqmjQP5fPGypptqAJGBse4CbzoMW` reached READY; platform-authenticated public/redirect/API smoke checks passed without disabling deployment protection. Browser checks ran against the final public domain after release. See [PROGRESS.md](PROGRESS.md), [OWNER_ACCESS.md](OWNER_ACCESS.md) and [QUICK_TRANSFER.md](QUICK_TRANSFER.md) for verification details, private access and cleanup behavior.
+- Hosted real-file upload/download bytes, private URL denial, replacement/conflict and scheduled physical deletion passed using disposable scoped fixtures. Final-domain FER/password, Skip redirects, persisted profile save, persisted optional-name link, desktop/mobile, logout and FER-only/API denials passed. Final HTTPS root is 200; HTTP/www redirect 308 to the apex. Error/fatal runtime scan returned no groups in the checked release window. This is smoke verification, not a load test or monitoring setup.
+- Redis/contact delivery and Supabase inbox migration remain separate outstanding work. Skills/projects/contact editors and private recipient/PIN gifts have not been added by this release. Do not use public gift placeholders as private access.
+
+## Historical checkpoint — 4 December 2026
 
 - Supabase project: `ferciano-portfolio` in Singapore (`ap-southeast-1`), project ref `iuwkqlmkmvuhmlvadmkb`.
 - Hosted migration `20261201191624_create_code_routes_and_gift_pages` has been applied. Its schema is recorded in [`supabase/migrations/20261201191624_create_code_routes_and_gift_pages.sql`](../supabase/migrations/20261201191624_create_code_routes_and_gift_pages.sql). Do not apply that migration a second time to the existing hosted project.

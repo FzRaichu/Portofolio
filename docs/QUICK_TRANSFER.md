@@ -20,7 +20,7 @@ The countdown runs in the browser using the database timestamp as its reference.
 
 ## Local-only testing
 
-The hosted migration/cron installation was rejected by automatic approval review because the current instruction permits local testing and commit without deployment. Do not work around this through another hosted API. Hosted schema, buckets, Vault values and cron jobs were not changed by this feature. The local test stack is isolated in ignored `private/quick-transfer`, using the existing Docker installation; unrelated containers must not be stopped or altered.
+The initial implementation was local-only. Hosted activation was blocked by automatic approval review until the owner explicitly approved the dedicated private bucket, Vault configuration and permanent 24-hour/replacement deletion on 17 December 2026. The hosted migration and cleanup configuration have now been installed under that approval. The separate local test stack remains isolated in ignored `private/quick-transfer`, using the existing Docker installation; unrelated containers must not be stopped or altered.
 
 Use the installed Supabase CLI's help before running commands. A fresh local setup is:
 
@@ -37,7 +37,7 @@ The private status/log files can contain local credentials; never commit or past
 
 `QUICK_TRANSFER_SUPABASE_URL` and `QUICK_TRANSFER_SUPABASE_SECRET_KEY` must be set together. When absent, the app uses the main Supabase connection, which needs a separately authorized hosted activation before this feature works there. HTTP backend URLs are accepted only for loopback in nonproduction development; production requires HTTPS. The server scope comes from `OWNER_SESSION_SCOPE`, so environments cannot read one another's transfer slots.
 
-Future hosted activation requires separate authorization for the migration/extensions, private bucket, private Vault configuration and scheduled deletion job. It must not happen as a side effect of a local commit. Current Vercel application/DNS/environment settings are unchanged. The native direct upload path avoids routing large file bodies through a future Vercel function; downloads are streamed through the guarded server route.
+Production uses the main hosted connection with no local transfer overrides. The owner/content scopes are `ferciano-production` / `production`; the permitted mutation origin is `https://ferciano.dev`. Preview uses separate scopes. Owner hashes and backend keys are sensitive server environment variables, never public configuration. Future credential rotation must also update cleanup's Vault configuration privately. The native direct upload path avoids routing large file bodies through a Vercel function; downloads stream through the guarded server route. See `docs/PROGRESS.md` for release status and observed verification; a Git commit alone never activates hosted storage.
 
 ## Checks
 

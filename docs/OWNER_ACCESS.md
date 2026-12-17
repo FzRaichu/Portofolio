@@ -19,7 +19,7 @@ Successful code entry creates a separate signed, HttpOnly, SameSite=Strict cooki
 
 The current local server uses port 3010 because port 3001 belongs to an unrelated Grafana service. The command above overrides the origin for this process only. Keep the browser URL's origin equal to `OWNER_APP_ORIGIN`. If you change the port, update that setting privately and restart. Do not stop another session's server to free a port.
 
-Local pages require the configured hosted Supabase connection; there is no in-memory authentication fallback. The additive `owner_access` migration has been applied to the connected database. No application or Vercel environment was deployed/changed by this checkpoint. Existing production code still treats owner routes as not ready.
+Local login/profile require the configured hosted Supabase connection; there is no in-memory authentication fallback. Local Quick Transfer uses its separate Docker backend when the optional overrides are present. Production owner access, Profile & About and Quick Transfer were separately authorized and released on 17 December 2026; see `docs/DEPLOYMENT_PREP.md`. Production uses separate owner/content scopes and the HTTPS apex as its exact mutation origin.
 
 ## Password and environment setup
 
@@ -59,4 +59,4 @@ If locked out, run the hidden local password command, restart and log in again. 
 
 Run `npm run lint`, `npm run typecheck`, `npm test`, and `node node_modules/next/dist/bin/next build --webpack`. Authentication tests isolate framework/storage boundaries and never use real passwords or email/Redis data. Direct database assertions and local HTTP/browser checks are recorded in `docs/PROGRESS.md`.
 
-Do not push or deploy merely to test this checkpoint: a push may trigger a Vercel Preview. The current work is intended for local review first. Use the repository Git workflow and explicit paths when staging; keep `docs/Notes.txt`, environment files and private session artifacts excluded.
+Do not push or deploy merely to test a future change: obtain the owner's release instruction. The 17 December release was explicitly authorized, including hosted Quick Transfer's scheduled permanent cleanup. Use the repository Git workflow and explicit paths when staging; keep `docs/Notes.txt`, environment files and private session artifacts excluded.
