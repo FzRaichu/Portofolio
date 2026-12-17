@@ -1,22 +1,23 @@
 # Local owner access — checkpoint 2
 
-Studio now provides login/session controls and the Profile & About editor at `/studio/profile`. Contact editing, skills/projects CRUD, code/gift management and the inbox migration remain separate features. Portfolio inline editing is disabled. See [PROFILE_EDITOR.md](PROFILE_EDITOR.md) for content storage, caching and editing behavior.
+Studio provides login/session controls, the Profile & About editor at `/studio/profile`, and an owner-only Quick Transfer panel on Studio home. Contact editing, skills/projects CRUD, code/gift management and the inbox migration remain separate features. Portfolio inline editing is disabled. See [PROFILE_EDITOR.md](PROFILE_EDITOR.md) and [QUICK_TRANSFER.md](QUICK_TRANSFER.md) for storage, setup and editing behavior.
 
 ## Run locally
 
 From this checkout, run:
 
 ```powershell
-node node_modules/next/dist/bin/next dev --webpack --port 3001
+$env:OWNER_APP_ORIGIN='http://localhost:3010'
+node node_modules/next/dist/bin/next dev --webpack --port 3010
 ```
 
-Open http://localhost:3001, submit `FER` (any letter case), then enter the owner password. The code only permits the password step; it grants no owner access. Without an owner session, direct `/studio` visits redirect to `/`, which opens the same code screen as For you even if previously skipped. Direct `/owner/login` visits also return there unless valid FER proof is present. The final home URL has no query or fragment. `/studio` still requires a valid server-side owner session.
+Open http://localhost:3010, submit `FER` (any letter case), then enter the owner password. The code only permits the password step; it grants no owner access. Without an owner session, direct `/studio` visits redirect to `/`, which opens the same code screen as For you even if previously skipped. Direct `/owner/login` visits also return there unless valid FER proof is present. The final home URL has no query or fragment. `/studio` still requires a valid server-side owner session.
 
 The redirect and successful logout set a 60-second browser-readable `portfolio_open_code` cookie carrying only a random UI request ID. Home consumes/deletes it once and opens the existing dialog. Skip clears the in-memory request; neither refresh nor replay of a cached Home component reopens it. A new protected-route redirect creates a new request and can open it again. This marker grants neither FER proof nor an owner session, even if manually forged. Authentication APIs never accept it as permission. Home passes the marker through its page component so the request can reach the shared dialog during client navigation too. `/owner/code` is a cookie-setting redirect handler used by server-render guards (which cannot set cookies while rendering); it immediately redirects to `/` and grants no authentication.
 
 Successful code entry creates a separate signed, HttpOnly, SameSite=Strict cookie lasting 10 minutes, bound to the route, environment scope and current credential fingerprint. The password page and login API check it and recheck the active/unexpired owner route. It never passes the Studio/session guard. Missing, expired, tampered or unavailable entry verification blocks password submission. Successful login and logout clear this cookie; logout returns to the code screen. Already authenticated owners may continue visiting Studio without entering FER again until their owner session expires or is revoked.
 
-The local environment is configured for port 3001 because port 3000 was already in use. Keep the browser URL's origin equal to `OWNER_APP_ORIGIN`. If you change the port, update that setting privately and restart. Do not stop another session's server to free a port.
+The current local server uses port 3010 because port 3001 belongs to an unrelated Grafana service. The command above overrides the origin for this process only. Keep the browser URL's origin equal to `OWNER_APP_ORIGIN`. If you change the port, update that setting privately and restart. Do not stop another session's server to free a port.
 
 Local pages require the configured hosted Supabase connection; there is no in-memory authentication fallback. The additive `owner_access` migration has been applied to the connected database. No application or Vercel environment was deployed/changed by this checkpoint. Existing production code still treats owner routes as not ready.
 
