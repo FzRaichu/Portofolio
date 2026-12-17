@@ -1,11 +1,17 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 
 export function OwnerLoginForm() {
+  const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    // Start inside the login form so one native Tab reaches the password field.
+    formRef.current?.focus({ preventScroll: true });
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,7 +37,7 @@ export function OwnerLoginForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5" aria-busy={pending}>
+    <form ref={formRef} tabIndex={-1} aria-label="Owner sign in" onSubmit={submit} className="space-y-5 outline-none" aria-busy={pending}>
       <label htmlFor="owner-password" className="block text-sm font-medium">Owner password</label>
       <div className="flex items-center gap-3 rounded-xl border border-border bg-background px-4 focus-within:ring-2 focus-within:ring-ring">
         <LockKeyhole size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
