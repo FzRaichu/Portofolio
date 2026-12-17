@@ -76,6 +76,12 @@ function validateFileName(value: unknown): string {
 
 export async function readTransfer() { return rpc<TransferSnapshot>("quick_transfer_read", {}); }
 
+export async function clearTransfer(input: Record<string, unknown>) {
+  return rpc<TransferSnapshot>("quick_transfer_clear", {
+    p_version: validateTransferVersion(input.version), p_id: validateTransferId(input.id),
+  });
+}
+
 export async function abandonTransfer(id: string) {
   return rpc<boolean>("quick_transfer_abandon", { p_id: validateTransferId(id) });
 }

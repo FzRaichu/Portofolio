@@ -1,10 +1,14 @@
 # Quick Transfer — owner-only personal device transfer
 
-Quick Transfer appears directly above the other cards on the Studio home page. It is absent on Profile & About and other pages. The inline panel accepts one file (including ZIP for a folder) or one HTTPS link, with an optional material name. A blank name falls back to the original file name or link domain. The limit is 25 MiB per nonempty file.
+Quick Transfer appears on Studio home and is absent on Profile & About and other pages. The local follow-up places it above the OWNER WORKSPACE introduction. The inline panel accepts one file (including ZIP for a folder) or one HTTPS link, with an optional material name. A blank name falls back to the original file name or link domain. The limit is 25 MiB per nonempty file.
 
 The layout gives the active material a separate accent panel and Ready badge. Desktop distributes its identity, size/type, countdown and download/open action horizontally; smaller screens stack the identity/action around a two-column details row. The input area is separated below, with optional name and file/link side by side on wider screens and the submit action aligned right. Empty/unavailable states are centered. This visual revision was released to `ferciano.dev` on 17 December 2026; see `docs/PROGRESS.md` for verification.
 
 The subsequent local compact revision reduces spacing and anchors Studio content near the top. Quick Transfer's title is a native disclosure button: click, Enter or Space toggles the panel between its open body and a rectangular header with a Ready/Working indicator. It defaults open on entry and refresh; collapse preference is not stored. The hidden body stays mounted to preserve drafts and selected files, while its controls leave the tab order. Collapse does not cancel a transfer or trigger a network request. This compact/collapse follow-up is awaiting a separate release request.
+
+When material is active, the local Send a new transfer section starts collapsed and can be opened separately. With no active/unexpired material, the input form is always shown. Successful submission collapses the composer again. Its draft/input remains mounted when hidden.
+
+The understated underlined Delete action opens a confirmation modal for the displayed item, with initial focus on Cancel. Cancel/Escape leave the material untouched. Confirmed clear sends the captured item ID and version through the guarded owner API; a stale confirmation returns 409 instead of deleting a newer replacement. Service-only `quick_transfer_clear` atomically retires the slot, increments its version and queues existing cleanup. Access ends immediately; private bytes are deleted by the existing cleanup job with retry/tombstone protection. Clearing a link does not affect its external destination. A failed request keeps the modal open with an error; refresh resolves uncertain outcomes. The clear migration is currently installed only in the isolated local stack and must be applied under a separately requested hosted release.
 
 Only one item is active per owner environment scope. A successful replacement restarts its 24-hour lifetime; staging an upload or a failed upload does not replace the old item. The database sets creation/expiry times at activation, not at the beginning of the upload. Compare-and-swap rejects stale device versions and asks the owner to Refresh transfer before retrying. Separate devices can log in through FER/password and use Refresh transfer to load the latest item.
 
@@ -32,6 +36,7 @@ Use the installed Supabase CLI's help before running commands. A fresh local set
 New-Item -ItemType Directory -Force private/quick-transfer/supabase/migrations
 npx --yes supabase init --workdir private/quick-transfer
 Copy-Item supabase/migrations/20261217022156_quick_transfer.sql private/quick-transfer/supabase/migrations/
+Copy-Item supabase/migrations/20261217111858_quick_transfer_clear.sql private/quick-transfer/supabase/migrations/
 npx --yes supabase start --workdir private/quick-transfer --exclude realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor *> private/quick-transfer/start.log
 npx --yes supabase status --workdir private/quick-transfer --output json > private/quick-transfer/status.json
 node scripts/setup-quick-transfer-local.mjs

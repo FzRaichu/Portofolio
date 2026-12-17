@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ownerApiGuard } from "@/lib/owner-access";
 import { readLimitedJson } from "@/lib/request-json";
-import { readTransfer, prepareTransfer, completeTransfer, saveTransferLink, abandonTransfer, validateTransferId, TransferError } from "@/lib/quick-transfer";
+import { readTransfer, prepareTransfer, completeTransfer, saveTransferLink, clearTransfer, abandonTransfer, validateTransferId, TransferError } from "@/lib/quick-transfer";
 
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 function failure(error: unknown) {
@@ -27,6 +27,7 @@ export async function POST(request: Request) {
     if (input.action === "prepare") return NextResponse.json(await prepareTransfer(input), { headers });
     if (input.action === "complete") return NextResponse.json(await completeTransfer(input.id), { headers });
     if (input.action === "link") return NextResponse.json(await saveTransferLink(input), { headers });
+    if (input.action === "clear") return NextResponse.json(await clearTransfer(input), { headers });
     if (input.action === "abandon") return NextResponse.json({ ok: await abandonTransfer(validateTransferId(input.id)) }, { headers });
     return NextResponse.json({ error: "Invalid transfer action." }, { status: 400, headers });
   } catch (error) { return failure(error); }

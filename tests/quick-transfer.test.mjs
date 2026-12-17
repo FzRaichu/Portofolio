@@ -129,5 +129,30 @@ test("all transfer endpoints deny an absent owner session before storage or meta
   const route = load("src/app/api/studio/quick-transfer/route.ts");
   assert.equal((await route.GET()).status, 401);
   assert.equal((await route.POST(new Request("http://localhost:3001/api/studio/quick-transfer", { method: "POST", body: '{}' }))).status, 401);
+  assert.equal((await route.POST(new Request("http://localhost:3001/api/studio/quick-transfer", { method: "POST", body: JSON.stringify({ action: "clear", version: 1, id }) }))).status, 401);
   assert.equal((await load("src/app/api/studio/quick-transfer/[id]/route.ts").GET(new Request("http://localhost:3001"), { params: Promise.resolve({ id }) })).status, 401);
+});
+
+test("clear validates confirmation identity/version and binds deletion to the server owner scope", async () => {
+  const calls = [];
+  const api = store(async (url, options) => { calls.push({ url, body: JSON.parse(options.body), cache: options.cache }); return json({ ...snapshot, version: 2, active: null }); });
+  await assert.rejects(api.clearTransfer({ version: -1, id }));
+  await assert.rejects(api.clearTransfer({ version: 1, id: "../another-file" }));
+  assert.equal(calls.length, 0);
+  assert.equal((await api.clearTransfer({ version: 1, id, scope: "attacker-scope" })).active, null);
+  assert.equal(calls[0].url.pathname, "/rest/v1/rpc/quick_transfer_clear");
+  assert.deepEqual(calls[0].body, { p_scope: "test-scope", p_version: 1, p_id: id });
+  assert.equal(calls[0].cache, "no-store");
+  const conflict = store(async () => json({ error: "conflict" }));
+  await assert.rejects(conflict.clearTransfer({ version: 1, id }), (error) => error.status === 409);
+});
+
+test("clear refuses cross-origin authenticated requests before backend access", async () => {
+  const load = serverModules({ env: { OWNER_APP_ORIGIN: "http://localhost:3010" }, mocks: {
+    fetch: () => assert.fail("cross-origin mutation reached backend"),
+    "@/lib/session": { SESSION_COOKIE: "portfolio_owner_v2", verifySessionToken: async () => true },
+  } });
+  const route = load("src/app/api/studio/quick-transfer/route.ts");
+  const request = new Request("http://localhost:3010/api/studio/quick-transfer", { method: "POST", headers: { Origin: "https://untrusted.example" }, body: JSON.stringify({ action: "clear", version: 1, id }) });
+  assert.equal((await route.POST(request)).status, 403);
 });

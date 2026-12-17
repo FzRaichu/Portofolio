@@ -65,7 +65,21 @@ try {
   await assert.rejects(api.transferAccess(second.id), (error) => error.status === 410);
   sql("select private.cleanup_quick_transfer();");
   assert.equal((await fetch(`${url.origin}/storage/v1/object/info/${bucket}/${second.id}`, { headers })).ok, false);
-  console.log("Local integration passed: real upload, verified bytes, private access, optional name, 24h lifetime, retry/conflict, replacement, late upload replay and expiry deletion.");
+  const third = await api.prepareTransfer({ version: 3, title: "Manual deletion fixture", fileName: "delete.txt", size: bytes.length });
+  ids.push(third.id);
+  assert.equal((await fetch(third.uploadUrl, { method: "PUT", body: bytes, headers: { "Content-Type": "application/octet-stream" } })).ok, true);
+  await api.completeTransfer(third.id);
+  const cleared = await api.clearTransfer({ version: 4, id: third.id });
+  assert.equal(cleared.active, null);
+  assert.equal(cleared.version, 5);
+  await assert.rejects(api.transferAccess(third.id), (error) => error.status === 410);
+  const next = await api.saveTransferLink({ version: 5, url: "https://example.com/after-clear" });
+  await assert.rejects(api.clearTransfer({ version: 4, id: third.id }), (error) => error.status === 409);
+  assert.equal((await api.readTransfer()).active.id, next.active.id);
+  assert.equal((await api.clearTransfer({ version: 6, id: next.active.id })).active, null);
+  sql("select private.cleanup_quick_transfer();");
+  assert.equal((await fetch(`${url.origin}/storage/v1/object/info/${bucket}/${third.id}`, { headers })).ok, false);
+  console.log("Local integration passed: private upload/download, replacement/expiry, confirmed file/link clear, stale-delete protection and physical cleanup.");
 } finally {
   // Only this script's randomly scoped disposable fixtures; never hosted data.
   if (ids.length) await fetch(`${url.origin}/storage/v1/object/${bucket}`, { method: "DELETE", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ prefixes: ids }) });
