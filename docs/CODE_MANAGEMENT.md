@@ -1,7 +1,7 @@
 # Studio access codes
 
-Local implementation: `/studio/codes`, `/studio/codes/new`, `/studio/codes/[id]`.
-Hosted activation and deployment require a separate instruction. Production has not received this feature or its migration.
+Available locally and, following owner-authorized release on 18 December 2026, at `https://ferciano.dev/studio/codes`, `/studio/codes/new`, `/studio/codes/[id]`.
+Production application commit is `cc8a025`, READY deployment `dpl_BMAaiNiS2YWjFa3jiDYj28LGJDk3`. Hosted migration `20261218055135_studio_hyperlink_codes` matches checked-in `20261218044634_studio_hyperlink_codes.sql`. Public authorization smoke checks and rolled-back hosted SQL assertions passed; authenticated production UI verification is pending private owner sign-in. See `DEPLOYMENT_PREP.md` and `PROGRESS.md` for release evidence and boundaries.
 
 ## Supported operations
 
@@ -29,7 +29,7 @@ After the schema exists and the stack is running, `node scripts/setup-codes-loca
 
 Run the app with an available port and matching `OWNER_APP_ORIGIN`, for example the documented port 3010 in `OWNER_ACCESS.md`. No background authenticated polling extends owner sessions; the status clock updates in the browser only. Restart after environment changes.
 
-Production accepts no local overrides and uses the existing hosted connection. A later separately authorized release must first apply/verify the new migration against hosted, then release the application. Code management is global to that code database, unlike environment-scoped owner sessions; previews must not be configured to edit production code rows.
+Production accepts no local overrides and uses the existing hosted connection. The new migration was applied/verified before the authorized application release; no existing code, title, URL, status, expiry, or gift content was edited. Code management is global to that code database, unlike environment-scoped owner sessions; previews must not be configured to edit production code rows.
 
 ## Verification
 
