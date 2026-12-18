@@ -17,6 +17,10 @@ export default async function StudioPage() {
         <h2 className="mb-2 text-xl font-medium">Profile &amp; About <span aria-hidden="true">↗</span></h2>
         <p className="text-sm leading-6 text-muted-foreground">Edit your name, biography, location, education and current work.</p>
       </Link>
+      <Link href="/studio/codes" className="mb-8 block rounded-2xl border border-border p-6 transition-colors hover:bg-muted/30">
+        <h2 className="mb-2 text-xl font-medium">Access codes <span aria-hidden="true">↗</span></h2>
+        <p className="text-sm leading-6 text-muted-foreground">Manage hyperlink codes, destinations and expiration.</p>
+      </Link>
       <div className="mb-8 rounded-2xl border border-border p-6">
         <h2 className="mb-2 font-medium">Session access</h2>
         <p className="mb-5 text-sm leading-6 text-muted-foreground">Your session lasts up to 24 hours and ends after 30 minutes without activity.</p>

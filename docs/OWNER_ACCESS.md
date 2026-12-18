@@ -1,6 +1,6 @@
 # Local owner access — checkpoint 2
 
-Studio provides login/session controls, the Profile & About editor at `/studio/profile`, and an owner-only Quick Transfer panel on Studio home. Contact editing, skills/projects CRUD, code/gift management and the inbox migration remain separate features. Portfolio inline editing is disabled. See [PROFILE_EDITOR.md](PROFILE_EDITOR.md) and [QUICK_TRANSFER.md](QUICK_TRANSFER.md) for storage, setup and editing behavior.
+Studio provides login/session controls, the Profile & About editor at `/studio/profile`, and an owner-only Quick Transfer panel on Studio home. Local code management at `/studio/codes` adds hyperlink CRUD, with owner/gift routes read-only; it has not been deployed. See [CODE_MANAGEMENT.md](CODE_MANAGEMENT.md) for local isolation, migration and supported operations. Contact editing, skills/projects CRUD, private gift management and the inbox migration remain separate features. Portfolio inline editing is disabled. See [PROFILE_EDITOR.md](PROFILE_EDITOR.md) and [QUICK_TRANSFER.md](QUICK_TRANSFER.md) for storage, setup and editing behavior.
 
 ## Run locally
 

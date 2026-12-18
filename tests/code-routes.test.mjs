@@ -17,6 +17,7 @@ function load(file, { mocks = {}, env = {}, fetch = globalThis.fetch, clock = Da
       if (id === "crypto") return crypto;
       if (Object.hasOwn(mocks, id)) return mocks[id];
       if (id === "@/lib/owner-entry") return {};
+      if (["@/lib/code-input", "@/lib/codes-backend"].includes(id)) return load(`src/lib/${id.split("/").pop()}.ts`, { mocks, env, fetch, clock });
       throw new Error(`Unexpected dependency ${id}`);
     },
   });

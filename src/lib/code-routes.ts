@@ -1,4 +1,6 @@
 import "server-only";
+import { normalizeAccessCode, httpsDestination } from "@/lib/code-input";
+import { codesConnection } from "@/lib/codes-backend";
 
 const UNAVAILABLE = "Code not recognized, inactive, or expired. Please check it and try again.";
 const RETRY = "Code access is temporarily unavailable. Please try again later.";
@@ -25,11 +27,8 @@ export async function getGiftPlaceholder(id: string) {
 }
 
 async function lookupRoute(field: "id" | "code", value: string) {
-  const base = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!base || !key) throw new Error("Lookup unavailable");
+  const { base, key } = codesConnection();
   const endpoint = new URL("/rest/v1/code_routes", base);
-  if (endpoint.protocol !== "https:") throw new Error("Lookup unavailable");
   endpoint.search = new URLSearchParams({
     select: "id,title,type,destination_url,is_active,expires_at",
     [field]: `eq.${value}`,
@@ -52,14 +51,8 @@ async function lookupRoute(field: "id" | "code", value: string) {
 
 /** Only the server can read route records. Never cache revocable access. */
 export async function resolveCode(input: unknown): Promise<Resolution> {
-  if (typeof input !== "string" || input.length > 128) return { message: UNAVAILABLE };
-  // Store one canonical key while accepting human-readable words in the gate.
-  const code = input.trim().toUpperCase().replace(/ +/g, "-");
-  if (!/^[A-Z0-9][A-Z0-9_-]{1,30}[A-Z0-9]$/.test(code)) return { message: UNAVAILABLE };
-
-  const base = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!base || !key) return { message: RETRY };
+  const code = normalizeAccessCode(input);
+  if (!code) return { message: UNAVAILABLE };
 
   try {
     const route = await lookupRoute("code", code);
@@ -74,11 +67,8 @@ export async function resolveCode(input: unknown): Promise<Resolution> {
       return { destination: "/owner/login", ownerRouteId: route.id };
     }
     if (route.type !== "hyperlink") return { message: "This code's access flow is not available yet. You can still explore the portfolio." };
-    if (typeof route.destination_url !== "string" || route.destination_url.length > 2048 ||
-      /\s/.test(route.destination_url) || !/^https:\/\//i.test(route.destination_url)) return { message: RETRY };
-    const destination = new URL(route.destination_url);
-    if (destination.protocol !== "https:" || destination.username || destination.password) return { message: RETRY };
-    return { destination: destination.href };
+    const destination = httpsDestination(route.destination_url);
+    return destination ? { destination } : { message: RETRY };
   } catch {
     // Do not log the privileged request, credentials, route, or submitted code.
     return { message: RETRY };
