@@ -1,8 +1,15 @@
 # Deployment preparation
 
-Updated: 17 December 2026. The release below supersedes the historical preparation notes.
+Updated: 18 December 2026. The release below supersedes the historical preparation notes.
 
-## Current production release — 17 December 2026
+## Current production release — 18 December 2026
+
+- The user explicitly approved uploading the requested ZIP to their connected Google Drive account, enabling anyone-with-link Viewer access, and releasing space-separated access codes. The upload and sharing are complete; connector metadata verified the intended owner, `anyone`/`reader`, and `allowFileDiscovery=false`. Anonymous download returned all 317,809 bytes with SHA-256 matching the local source. The ZIP and share URL remain outside Git.
+- An absent canonical hyperlink code was inserted and independently read back as active with no expiry. Existing route records and gift/private-owner data were not modified. The resolver normalizes ASCII spaces to hyphens before the existing validation and uncached lookup; both mixed-case Enter and lowercase/multiple-space button submissions were verified on the final public domain and opened the real Drive archive.
+- Production deployment `dpl_22W4sQ2CjDJVZRKuiggyyEzzF4vN` is READY, serves `ferciano.dev`, and uses exact commit `7e9ac2a7bde045dbdc76fb9cdbe62754a1ba2a08`, project `prj_qAsVAqAKg8OBHrP84sMOD5dPbBqX`, team `team_mWMw0JV57qrUNTXfhcpwbcl4`, region `sin1`, Next.js/Node.js 22. Immutable URL: `https://ferciano-portfolio-cghlcdcqo-fz-raichu.vercel.app`. Rollback reference: `dpl_3dsMg3prTHYy3rianb8Qj3zm2Xco`. No DNS, environment variables, deployment protection, Storage or migration changes were made.
+- Before release, local lint, sequential route generation/typecheck, 66 tests and the Webpack build passed; both GitHub CI runs for the exact commit succeeded. Local browser fixtures passed at desktop/mobile sizes. This authorized release used the exact reviewed Git commit for a production build; no protected-preview access was attempted. Final-domain checks passed root 200, anonymous owner-session API 401 and Studio 307. A scoped error/fatal runtime query returned no groups during verification; this is a short smoke check, not ongoing monitoring.
+
+## Previous production release — 17 December 2026
 
 - [ferciano.dev](https://ferciano.dev) serves READY production deployment `dpl_3dsMg3prTHYy3rianb8Qj3zm2Xco`, immutable URL `https://ferciano-portfolio-h9m2ew3q0-fz-raichu.vercel.app`, exact commit `cfd8081f2c2631005e447a181f112ee1625b99f5` from `codex/day-04-owner-access`, runtime region `sin1`. Quick Transfer now sits above OWNER WORKSPACE, defaults open, and collapses to a slim header. Send a new transfer independently collapses when material exists, while an empty slot shows the form. Underlined Delete requires confirmation. Previous production `dpl_955Zph3SbGjgKS96Z96XJxvdiNg1` remains the rollback reference.
 - Branch is pushed; [draft PR #1](https://github.com/FzRaichu/Portofolio/pull/1) is stacked on `codex/code-hyperlink`. `main` remains the older baseline. Git automation is still unconnected; deployments use exact reviewed commits. A later documentation-only commit records verification without changing the deployed application.
