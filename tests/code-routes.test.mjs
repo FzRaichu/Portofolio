@@ -53,6 +53,26 @@ test("unknown, inactive, expired, and malformed expiry records never redirect", 
   assert.equal((await resolver([{ ...active, expires_at: "2099-01-01" }])("ABC123")).destination, active.destination_url);
 });
 
+test("spaces normalize to a canonical hyphenated key without relaxing input validation", async () => {
+  let lookedUp;
+  const resolve = resolver([], { fetch: async (url) => {
+    lookedUp = url.searchParams.get("code");
+    return { ok: true, json: async () => [active] };
+  } });
+  for (const code of ["Example Case", " example   case ", "EXAMPLE-CASE"]) {
+    assert.equal((await resolve(code)).destination, active.destination_url);
+    assert.equal(lookedUp, "eq.EXAMPLE-CASE");
+  }
+  for (const code of ["Example\tCase", "Example\nCase", "Example ,or=(true)", "EXAMPLE / CASE"]) {
+    lookedUp = undefined;
+    assert.equal((await resolve(code)).destination, undefined);
+    assert.equal(lookedUp, undefined);
+  }
+  for (const rows of [[{ ...active, is_active: false }], [{ ...active, expires_at: "2000-01-01" }]]) {
+    assert.equal((await resolver(rows)("Example Case")).destination, undefined);
+  }
+});
+
 test("input cannot inject filters or supply a destination", async () => {
   let requests = 0;
   const resolve = resolver([], { fetch: async () => { requests++; throw new Error(); } });

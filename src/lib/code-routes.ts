@@ -53,7 +53,8 @@ async function lookupRoute(field: "id" | "code", value: string) {
 /** Only the server can read route records. Never cache revocable access. */
 export async function resolveCode(input: unknown): Promise<Resolution> {
   if (typeof input !== "string" || input.length > 128) return { message: UNAVAILABLE };
-  const code = input.trim().toUpperCase();
+  // Store one canonical key while accepting human-readable words in the gate.
+  const code = input.trim().toUpperCase().replace(/ +/g, "-");
   if (!/^[A-Z0-9][A-Z0-9_-]{1,30}[A-Z0-9]$/.test(code)) return { message: UNAVAILABLE };
 
   const base = process.env.SUPABASE_URL;
