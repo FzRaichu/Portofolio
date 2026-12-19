@@ -97,12 +97,12 @@ export function EditModeProvider({
       isOwner,
       isEditing,
       setIsEditing,
-      content,
+      content: isOwner ? content : initialContent,
       updateField,
       saving,
       saveError,
     }),
-    [isOwner, isEditing, setIsEditing, content, updateField, saving, saveError]
+    [isOwner, isEditing, setIsEditing, content, initialContent, updateField, saving, saveError]
   );
 
   return (

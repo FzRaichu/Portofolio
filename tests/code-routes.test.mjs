@@ -16,6 +16,8 @@ function load(file, { mocks = {}, env = {}, fetch = globalThis.fetch, clock = Da
       if (id === "server-only") return {};
       if (id === "crypto") return crypto;
       if (Object.hasOwn(mocks, id)) return mocks[id];
+      if (id === "@/lib/owner-entry") return {};
+      if (["@/lib/code-input", "@/lib/codes-backend"].includes(id)) return load(`src/lib/${id.split("/").pop()}.ts`, { mocks, env, fetch, clock });
       throw new Error(`Unexpected dependency ${id}`);
     },
   });
@@ -52,6 +54,26 @@ test("unknown, inactive, expired, and malformed expiry records never redirect", 
   assert.equal((await resolver([{ ...active, expires_at: "2099-01-01" }])("ABC123")).destination, active.destination_url);
 });
 
+test("spaces normalize to a canonical hyphenated key without relaxing input validation", async () => {
+  let lookedUp;
+  const resolve = resolver([], { fetch: async (url) => {
+    lookedUp = url.searchParams.get("code");
+    return { ok: true, json: async () => [active] };
+  } });
+  for (const code of ["Example Case", " example   case ", "EXAMPLE-CASE"]) {
+    assert.equal((await resolve(code)).destination, active.destination_url);
+    assert.equal(lookedUp, "eq.EXAMPLE-CASE");
+  }
+  for (const code of ["Example\tCase", "Example\nCase", "Example ,or=(true)", "EXAMPLE / CASE"]) {
+    lookedUp = undefined;
+    assert.equal((await resolve(code)).destination, undefined);
+    assert.equal(lookedUp, undefined);
+  }
+  for (const rows of [[{ ...active, is_active: false }], [{ ...active, expires_at: "2000-01-01" }]]) {
+    assert.equal((await resolver(rows)("Example Case")).destination, undefined);
+  }
+});
+
 test("input cannot inject filters or supply a destination", async () => {
   let requests = 0;
   const resolve = resolver([], { fetch: async () => { requests++; throw new Error(); } });
@@ -61,11 +83,19 @@ test("input cannot inject filters or supply a destination", async () => {
   assert.equal(requests, 0);
 });
 
-test("unsafe stored URLs and unavailable owner flows never grant access", async () => {
+test("unsafe stored URLs never grant access; owner routes open only the password step", async () => {
   for (const destination_url of ["http://example.com", "javascript:alert(1)", "//example.com", "https://", "https://user:pass@example.com", "https://example.com/ bad", null]) {
     assert.equal((await resolver([{ ...active, destination_url }])("ABC123")).destination, undefined);
   }
-  for (const type of ["owner", "other"]) {
+  const owner = { ...active, id: "12345678-1234-1234-1234-123456789abc", type: "owner", destination_url: null };
+  for (const code of ["FER", "fer", " FeR "]) {
+    const result = await resolver([owner])(code);
+    assert.equal(result.destination, "/owner/login");
+    assert.equal(result.giftRouteId, undefined);
+    assert.equal(result.ownerRouteId, owner.id);
+  }
+  assert.equal((await resolver([{ ...owner, destination_url: "https://evil.test" }])("FER")).destination, undefined);
+  for (const type of ["other"]) {
     const result = await resolver([{ ...active, type }])("ABC123");
     assert.equal(result.destination, undefined);
     assert.match(result.message, /not available yet/);
@@ -102,6 +132,27 @@ test("server action redirects only to the resolver's stored URL and rate-limits 
   input = undefined;
   assert.match((await submit({}, form)).message, /Too many attempts/);
   assert.equal(input, undefined);
+});
+
+test("owner code action issues only a temporary password-step cookie, never an owner session", async () => {
+  const issued = [];
+  const routeId = "12345678-1234-1234-1234-123456789abc";
+  const submit = load("src/app/actions/code.ts", { env: { NODE_ENV: "production" }, mocks: {
+    "next/headers": { headers: async () => new Headers(), cookies: async () => ({ set: (...args) => issued.push(args) }) },
+    "next/navigation": { redirect: (url) => { throw new Error(`REDIRECT:${url}`); } },
+    "@/lib/code-rate-limit": { allowCodeAttempt: async () => true },
+    "@/lib/code-routes": { resolveCode: async () => ({ destination: "/owner/login", ownerRouteId: routeId }) },
+    "@/lib/gift-placeholder": {},
+    "@/lib/owner-entry": { OWNER_ENTRY_COOKIE: "portfolio_owner_entry_v1", OWNER_ENTRY_MAX_AGE: 600,
+      createOwnerEntryToken: (id) => { assert.equal(id, routeId); return "signed-entry-only"; } },
+  } }).submitCode;
+  await assert.rejects(submit({}, new FormData()), /REDIRECT:\/owner\/login/);
+  assert.equal(issued.length, 1);
+  assert.equal(issued[0][0], "portfolio_owner_entry_v1");
+  assert.equal(issued[0][2].maxAge, 600);
+  assert.equal(issued[0][2].httpOnly, true);
+  assert.equal(issued[0][2].secure, true);
+  assert.equal(issued[0][2].sameSite, "strict");
 });
 
 const giftId = "12345678-1234-1234-1234-123456789abc";
@@ -151,14 +202,12 @@ test("placeholder token resists tampering, expires, and cannot grant an owner se
   class Clock extends Date { static now() { return now; } }
   const options = { env: { SESSION_SECRET: "test-only-secret" }, clock: Clock };
   const { createGiftPlaceholderToken, readGiftPlaceholderToken } = load("src/lib/gift-placeholder.ts", options);
-  const { createSessionToken, verifySessionToken } = load("src/lib/session.ts", options);
   const token = createGiftPlaceholderToken(giftId);
   assert.equal(readGiftPlaceholderToken(token), giftId);
   assert.equal(readGiftPlaceholderToken(token.replace(giftId, giftId.replace("abc", "abd"))), null);
   assert.equal(readGiftPlaceholderToken(token + ".extra"), null);
   assert.equal(readGiftPlaceholderToken(undefined), null);
-  assert.equal(verifySessionToken(token), false);
-  assert.equal(readGiftPlaceholderToken(createSessionToken()), null);
+  assert.equal(readGiftPlaceholderToken(`owner_v2_${"a".repeat(43)}`), null);
   now += 900001;
   assert.equal(readGiftPlaceholderToken(token), null);
 });

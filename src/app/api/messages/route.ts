@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { getMessages } from "@/lib/messages";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
+import { ownerApiGuard } from "@/lib/owner-access";
 
 export async function GET() {
-  const cookieStore = await cookies();
-  if (!verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = await ownerApiGuard();
+  if (denied) return denied;
 
   const messages = await getMessages();
-  return NextResponse.json(messages);
+  return NextResponse.json(messages, { headers: { "Cache-Control": "private, no-store" } });
 }

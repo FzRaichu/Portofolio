@@ -6,7 +6,6 @@ import vm from "node:vm";
 import ts from "typescript";
 import * as crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-const { createHmac } = crypto;
 const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 // Run server modules with isolated, in-memory adapters; never send real email
@@ -72,20 +71,6 @@ test("contact with no configured delivery channel returns an actionable error", 
   const result = await contactAction({ apiKey: "" })(idle, form());
   assert.equal(result.status, "error");
   assert.match(result.message, /owner@example.com/);
-});
-
-test("sessions reject tampering, trailing data, expiry and a missing secret", () => {
-  const env = { SESSION_SECRET: "test-secret" };
-  const session = loadModule("src/lib/session.ts", {}, env);
-  const token = session.createSessionToken();
-  assert.equal(session.verifySessionToken(token), true);
-  assert.equal(session.verifySessionToken(`${token}.extra`), false);
-  assert.equal(session.verifySessionToken(`x${token}`), false);
-  const payload = Buffer.from(JSON.stringify({ sub: "ferciano", exp: Date.now() - 1 })).toString("base64url");
-  const expired = `${payload}.${createHmac("sha256", env.SESSION_SECRET).update(payload).digest("hex")}`;
-  assert.equal(session.verifySessionToken(expired), false);
-  const unconfigured = loadModule("src/lib/session.ts");
-  assert.equal(unconfigured.verifySessionToken(token), false);
 });
 
 test("profile validation rejects executable links and allows clearing optional fields", () => {

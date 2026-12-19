@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
+import { CodeDialogArrival } from "@/components/code-dialog-arrival";
+import { CODE_DIALOG_COOKIE } from "@/lib/code-dialog";
 import { About } from "@/components/sections/about";
 import { Contact } from "@/components/sections/contact";
 import { Hero } from "@/components/sections/hero";
@@ -15,6 +18,7 @@ const SECTIONS: { id: SectionId; node: ReactNode }[] = [
   { id: "contact", node: <Contact /> },
 ];
 
-export default function Home() {
-  return <SectionScroller sections={SECTIONS} />;
+export default async function Home() {
+  const marker = (await cookies()).get(CODE_DIALOG_COOKIE)?.value;
+  return <><CodeDialogArrival marker={marker} /><SectionScroller sections={SECTIONS} /></>;
 }

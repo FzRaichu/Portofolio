@@ -1,20 +1,13 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { deleteMessage, updateMessage } from "@/lib/messages";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
-
-async function requireOwner() {
-  const cookieStore = await cookies();
-  return verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
-}
+import { ownerApiGuard } from "@/lib/owner-access";
 
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!(await requireOwner())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = await ownerApiGuard(request);
+  if (denied) return denied;
 
   const { id } = await params;
 
@@ -42,12 +35,11 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!(await requireOwner())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = await ownerApiGuard(request);
+  if (denied) return denied;
 
   const { id } = await params;
   await deleteMessage(id);

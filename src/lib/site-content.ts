@@ -9,6 +9,11 @@ export type SiteContent = {
   bio: string;
   location: string;
   education: string;
+  studyTitle: string;
+  studyMajor: string;
+  workTitle: string;
+  workType: string;
+  workOrganization: string;
   linkedinUrl: string;
   instagramUrl: string;
   resumeUrl: string;
@@ -23,6 +28,7 @@ export const EDITABLE_FIELDS: (keyof SiteContent)[] = [
   "bio",
   "location",
   "education",
+  "studyTitle", "studyMajor", "workTitle", "workType", "workOrganization",
   "linkedinUrl",
   "instagramUrl",
   "resumeUrl",
@@ -37,14 +43,23 @@ export const defaultSiteContent: SiteContent = {
   bio: profile.bio.join("\n\n"),
   location: profile.location,
   education: "",
+  studyTitle: "Computer Science",
+  studyMajor: "Artificial Intelligence",
+  workTitle: "Laboratory Assistant",
+  workType: "Full-time",
+  workOrganization: "BINUS University",
   linkedinUrl: profile.socials.linkedin,
   instagramUrl: profile.socials.instagram,
   resumeUrl: profile.resumeUrl,
 };
 
 export const OPTIONAL_FIELDS: (keyof SiteContent)[] = [
-  "education", "githubUrl", "linkedinUrl", "instagramUrl", "resumeUrl",
+  "education", "studyTitle", "studyMajor", "workTitle", "workType", "workOrganization", "githubUrl", "linkedinUrl", "instagramUrl", "resumeUrl",
 ];
+
+export const PROFILE_FIELDS = ["name", "role", "tagline", "bio", "location", "education", "studyTitle", "studyMajor", "workTitle", "workType", "workOrganization"] as const satisfies readonly (keyof SiteContent)[];
+export type ProfileField = typeof PROFILE_FIELDS[number];
+export type ProfileSnapshot = { content: SiteContent; version: number; updatedAt: string | null };
 
 export function validateContentField(field: keyof SiteContent, value: string): string | null {
   if (!value) return OPTIONAL_FIELDS.includes(field) ? null : `${field} cannot be empty.`;

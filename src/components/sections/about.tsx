@@ -41,16 +41,16 @@ export function About() {
             <ScrollReveal delay={0.08}>
               <p className="about-story-label">{content.name}</p>
               <div className="about-current">
-                <div className="about-current-item">
+                {content.studyTitle && <div className="about-current-item">
                   <p className="micro-label">Currently studying</p>
-                  <h3>Computer Science</h3>
-                  <p className="about-current-detail">Majoring in <span>Artificial Intelligence</span></p>
-                </div>
-                <div className="about-current-item" data-landing-anchor>
+                  <h3>{content.studyTitle}</h3>
+                  {content.studyMajor && <p className="about-current-detail">Majoring in <span>{content.studyMajor}</span></p>}
+                </div>}
+                {content.workTitle && <div className="about-current-item" data-landing-anchor>
                   <p className="micro-label">Currently working</p>
-                  <h3>Laboratory Assistant</h3>
-                  <p className="about-current-detail">Full-time <span aria-hidden="true">/</span> <span>BINUS University</span></p>
-                </div>
+                  <h3>{content.workTitle}</h3>
+                  {(content.workType || content.workOrganization) && <p className="about-current-detail">{content.workType}{content.workType && content.workOrganization && <> <span aria-hidden="true">/</span> </>}<span>{content.workOrganization}</span></p>}
+                </div>}
               </div>
               {customBio && <div className="about-bio">{customBio.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>}
               <dl className="about-facts">

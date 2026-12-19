@@ -26,7 +26,7 @@ export function Hero() {
       <div className="chapter-inner studio-inner">
         <p className="studio-intro">A personal corner of the internet <span>— 01</span></p>
         <div className="studio-portrait">
-          <Image src="/images/ferciano-portrait.png" alt="Ferciano Wirawan, wearing a white shirt and gold tie with his arms crossed" fill sizes="(max-width: 767px) 105vw, 52vw" preload className="studio-portrait-image" />
+          <Image src="/images/ferciano-portrait.png" alt={`${content.name}, wearing a white shirt and gold tie with his arms crossed`} fill sizes="(max-width: 767px) 105vw, 52vw" preload className="studio-portrait-image" />
         </div>
         <div className="studio-location">
           <Globe2 size={23} strokeWidth={1.2} aria-hidden="true" />
