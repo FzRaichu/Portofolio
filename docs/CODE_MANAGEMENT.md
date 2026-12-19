@@ -1,7 +1,7 @@
 # Studio access codes
 
 Available locally and, following owner-authorized release on 18 December 2026, at `https://ferciano.dev/studio/codes`, `/studio/codes/new`, `/studio/codes/[id]`.
-Production application commit is `cc8a025`, READY deployment `dpl_BMAaiNiS2YWjFa3jiDYj28LGJDk3`. Hosted migration `20261218055135_studio_hyperlink_codes` matches checked-in `20261218044634_studio_hyperlink_codes.sql`. Public authorization smoke checks and rolled-back hosted SQL assertions passed; authenticated production UI verification is pending private owner sign-in. See `DEPLOYMENT_PREP.md` and `PROGRESS.md` for release evidence and boundaries.
+Production application commit is `cc8a025`, READY deployment `dpl_BMAaiNiS2YWjFa3jiDYj28LGJDk3`. Hosted migration `20261218055135_studio_hyperlink_codes` matches checked-in `20261218044634_studio_hyperlink_codes.sql`. Public authorization checks, rolled-back hosted SQL assertions and authenticated production CRUD verification passed. The owner signed in privately and explicitly authorized a disposable test hyperlink; it was removed after verification on 19 December 2026. Existing routes remain unchanged. See `DEPLOYMENT_PREP.md` and `PROGRESS.md` for evidence and the minor UI limitation below.
 
 ## Supported operations
 
@@ -20,6 +20,8 @@ The existing Studio layout/proxy guards cover the new pages and namespace. Each 
 `GET/POST /api/studio/codes` and `GET/PATCH/DELETE /api/studio/codes/[id]` return private/no-store responses. Read payloads select only route metadata, never recipient names, PIN hashes or gift content. Lists read pages of 500 records. Validation is bounded and rejects unknown/type/private fields. Save failures preserve the draft; reads do not substitute an empty successful list for an outage. A database-confirmed row is the save acknowledgment, and reloading reads Supabase again. After an ambiguous network failure, reload saved data before retrying a mutation.
 
 Migration `20261218044634_studio_hyperlink_codes.sql` adds an integer version to existing `code_routes` and a trigger that increments it and updates `updated_at` on every update, including direct SQL updates. The service-only SECURITY INVOKER RPC with a fixed empty search path locks the row and compares the expected version for edits and deletion. A stale request returns 409, duplicates return 409 with a code field error, and protected owner/gift routes return 403. A hyperlink with an unexpected `gift_pages` relation is also protected, so Studio cannot trigger the existing cascade deletion of private gift data. RLS and browser-facing grants remain unchanged.
+
+Known minor UI issue from production verification: when another tab renames a route, Reload saved code refreshes the form and version correctly, but the server-rendered page heading can retain the previous code until a browser refresh. The saved code, resolver and version conflict protection are correct. No application change was bundled into the verification-only follow-up.
 
 ## Local isolation and operation
 
