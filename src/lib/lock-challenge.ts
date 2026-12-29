@@ -2,22 +2,24 @@ export type LockClue = { guess: string; placed: number; misplaced: number };
 export type LockPuzzle = {
   level: "Easy" | "Medium" | "Hard";
   answer: string;
-  clues: LockClue[];
-};
+} & (
+  | { kind: "rules"; clues: string[] }
+  | { kind: "positions"; clues: LockClue[] }
+);
 
 export const LOCK_PUZZLES: LockPuzzle[] = [
   {
-    level: "Easy", answer: "042",
+    level: "Easy", answer: "319", kind: "rules",
     clues: [
-      { guess: "682", placed: 1, misplaced: 0 },
-      { guess: "614", placed: 0, misplaced: 1 },
-      { guess: "206", placed: 0, misplaced: 2 },
-      { guess: "738", placed: 0, misplaced: 0 },
-      { guess: "780", placed: 0, misplaced: 1 },
+      "The first digit is odd.",
+      "The first and third digits are multiples of 3.",
+      "The first digit is less than the third.",
+      "The first digit is greater than the second.",
+      "The second and third digits add up to 10.",
     ],
   },
   {
-    level: "Medium", answer: "7306",
+    level: "Medium", answer: "7306", kind: "positions",
     clues: [
       { guess: "1402", placed: 1, misplaced: 0 },
       { guess: "0341", placed: 1, misplaced: 1 },
@@ -26,7 +28,7 @@ export const LOCK_PUZZLES: LockPuzzle[] = [
     ],
   },
   {
-    level: "Hard", answer: "90527",
+    level: "Hard", answer: "90527", kind: "positions",
     clues: [
       { guess: "16834", placed: 0, misplaced: 0 },
       { guess: "10634", placed: 1, misplaced: 0 },
@@ -63,9 +65,9 @@ export function showPuzzle(puzzle: LockPuzzle) {
   return [
     `CRACK THE LOCK / ${puzzle.level.toUpperCase()} / ${puzzle.answer.length} DIGITS`,
     "Digits 0–9. No repeats. A leading zero is allowed.",
-    "Every count is exact. Uncounted digits are not in the code.",
+    ...(puzzle.kind === "positions" ? ["Every count is exact. Uncounted digits are not in the code."] : []),
     "",
-    ...puzzle.clues.map(describeClue),
+    ...(puzzle.kind === "rules" ? puzzle.clues.map((clue) => `• ${clue}`) : puzzle.clues.map(describeClue)),
     "",
     "unlock <code> · challenge next",
   ];
